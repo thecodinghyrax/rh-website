@@ -1,0 +1,20 @@
+{% macro field(f, class_='', list=None, attrs={}) %}
+<div class="field {{ class_ }} {% if f.errors %}has-error{% endif %}">
+  {% if f.type == 'BooleanField' %}
+    <label class="check">{{ f(**attrs) }} {{ f.label.text }}</label>
+  {% else %}
+    {{ f.label }}
+    {% if list %}{{ f(list=list, autocomplete='off', **attrs) }}{% else %}{{ f(**attrs) }}{% endif %}
+  {% endif %}
+  {% if f.description %}<p class="hint">{{ f.description }}</p>{% endif %}
+  {% for error in f.errors %}<p class="error">{{ error }}</p>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro post_button(action, label, confirm=None, class_='link-button', hidden={}) %}
+<form method="post" action="{{ action }}" class="inline-form" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for name, value in hidden.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  <button type="submit" class="{{ class_ }}">{{ label }}</button>
+</form>
+{% endmacro %}

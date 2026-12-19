@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Admin login · Renewed Hope{% endblock %}
+
+{% block content %}
+<section class="narrow card login-card">
+  <h1>Admin login</h1>
+  <p>This area is for the few people who keep the site up to date.</p>
+  {% if discord_enabled %}
+  <p><a class="button discord-button" href="{{ url_for('auth.discord_start') }}">Log in with Discord</a></p>
+  <p class="hint">We only ask Discord for your username and ID, nothing else.</p>
+  {% else %}
+  <p class="placeholder">Discord login isn't set up yet. Ask Drew for a login link.</p>
+  {% endif %}
+</section>
+{% endblock %}

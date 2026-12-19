@@ -63,6 +63,22 @@ Applying only adds: existing tags are never removed and recorded leaders are
 never replaced. Slugs are stable across re-imports, so a reviewed file can be
 applied to production after the cutover import.
 
+## Admin
+
+`/admin` is for the few people who keep the site up to date. They log in with
+Discord (no passwords); only Discord accounts on the admin list get in. See
+**[docs/SETUP.md](docs/SETUP.md)** for creating the Discord app, adding the
+first admin, and enabling direct-to-Azure MP3 uploads.
+
+```bash
+.venv/bin/flask admin add DISCORD_ID Name --owner   # allow someone in
+.venv/bin/flask admin list
+.venv/bin/flask admin login-link Name               # one-time login link (10 minutes)
+```
+
+Admins can add and edit devotionals (with MP3 upload and suggested tags),
+manage announcements (order, schedule, publish), and owners manage admins.
+
 ## Public features
 
 - `/devotionals`: search (every word must match; `"quoted phrases"` stay
@@ -98,8 +114,8 @@ First time:
 2. `mkvirtualenv --python=python3.10 rh-site && pip install -r requirements.txt`
 3. Databases tab: create a database (e.g. `rh_v2`), then in a MySQL console:
    `ALTER DATABASE \`USER$rh_v2\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
-4. Create `~/rh-site/.env` from `.env.example` with `SECRET_KEY` and `DATABASE_URL`.
-5. `flask db upgrade`, `flask import-legacy ~/db-backup.sql`, then `flask devotionals fill-audio-sizes`
+4. Create `~/rh-site/.env` from `.env.example`: `SECRET_KEY`, `DATABASE_URL`, `SITE_URL`, Discord and Azure settings (see docs/SETUP.md).
+5. `flask db upgrade`, `flask import-legacy ~/db-backup.sql`, `flask devotionals fill-audio-sizes`, then `flask admin add YOUR_DISCORD_ID Drew --owner`
 6. Web tab: set source code to `~/rh-site`, virtualenv to the one above, static
    files URL `/static/` → `~/rh-site/rh/static`, and make the WSGI file:
 
@@ -127,9 +143,13 @@ rh/
   config.py          settings from environment variables
   models.py          database tables
   public.py          public pages, podcast feed, sitemap
+  auth.py            Discord login and one-time login links
+  admin.py           admin pages
+  storage.py         Azure upload URLs
+  tagging.py         tag and leader suggestions
   search.py          devotional search and filters
   legacy_import.py   one-way import from the old site's dump
-  cli.py             flask commands (import-legacy)
+  cli.py             flask commands
   templates/, static/
 migrations/          Alembic migrations (Flask-Migrate)
 tests/

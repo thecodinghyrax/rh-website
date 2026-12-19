@@ -6,7 +6,8 @@ import click
 
 from .extensions import db
 from .legacy_import import import_dump
-from .models import Devotional, Tag
+from .auth import make_login_link
+from .models import Admin, Devotional, Tag
 from .tagging import suggest_leader, suggest_tags
 
 
@@ -28,6 +29,56 @@ def register_cli(app):
             )
 
     app.cli.add_command(devotionals_cli)
+    app.cli.add_command(admin_cli)
+
+
+@click.group("admin")
+def admin_cli():
+    """Manage who can log in to /admin."""
+
+
+def find_admin(who):
+    """Look up an admin by Discord ID or by name (case-insensitive)."""
+    admin = db.session.scalars(
+        db.select(Admin).where((Admin.discord_id == who) | (db.func.lower(Admin.name) == who.lower()))
+    ).first()
+    if admin is None:
+        raise click.ClickException(f"No admin matches {who!r}. See `flask admin list`.")
+    return admin
+
+
+@admin_cli.command("add")
+@click.argument("discord_id")
+@click.argument("name")
+@click.option("--owner", is_flag=True, help="Can add and remove other admins.")
+def admin_add(discord_id, name, owner):
+    """Allow a Discord account into /admin, e.g.: flask admin add 123456789012345678 Drew --owner"""
+    if not (discord_id.isdigit() and 15 <= len(discord_id) <= 21):
+        raise click.ClickException("A Discord user ID is 15-21 digits (Developer Mode -> Copy User ID).")
+    if db.session.scalars(db.select(Admin).where(Admin.discord_id == discord_id)).first():
+        raise click.ClickException("That Discord account is already an admin.")
+    db.session.add(Admin(discord_id=discord_id, name=name, is_owner=owner))
+    db.session.commit()
+    click.echo(f"Added {name}{' (owner)' if owner else ''}.")
+
+
+@admin_cli.command("list")
+def admin_list():
+    """Show everyone who can log in."""
+    for a in db.session.scalars(db.select(Admin).order_by(Admin.name)):
+        flags = ", ".join(f for f, on in (("owner", a.is_owner), ("DEACTIVATED", not a.is_active)) if on)
+        last = a.last_login_at.strftime("%Y-%m-%d") if a.last_login_at else "never"
+        click.echo(f"{a.name:20} {a.discord_id:22} last login {last:10} {flags}")
+
+
+@admin_cli.command("login-link")
+@click.argument("who")
+def admin_login_link(who):
+    """Print a one-time login link (valid 10 minutes) for an admin, by Discord ID or name."""
+    admin = find_admin(who)
+    if not admin.is_active:
+        raise click.ClickException(f"{admin.name} is deactivated.")
+    click.echo(make_login_link(admin))
 
 
 @click.group("devotionals")

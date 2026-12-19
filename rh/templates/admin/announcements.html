@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import post_button %}
+{% block admin_title %}Announcements{% endblock %}
+
+{% block admin_content %}
+<div class="page-heading">
+  <h1>Announcements</h1>
+  <a class="button" href="{{ url_for('admin.new_announcement') }}">+ New announcement</a>
+</div>
+<p class="hint">Shown on the home page in this order. Use the arrows to reorder.</p>
+
+<table class="admin-table">
+  <thead><tr><th>Order</th><th>Title</th><th>Status</th><th>Link</th><th></th></tr></thead>
+  <tbody>
+  {% for a in announcements %}
+    {% set showing = a.is_published and (not a.starts_on or a.starts_on <= today) and (not a.ends_on or a.ends_on >= today) %}
+    <tr>
+      <td class="nowrap">
+        {% if not loop.first %}{{ post_button(url_for('admin.move_announcement', announcement_id=a.id), '↑', hidden={'direction': 'up'}, class_='icon-button') }}{% endif %}
+        {% if not loop.last %}{{ post_button(url_for('admin.move_announcement', announcement_id=a.id), '↓', hidden={'direction': 'down'}, class_='icon-button') }}{% endif %}
+      </td>
+      <td><a href="{{ url_for('admin.edit_announcement', announcement_id=a.id) }}">{{ a.title }}</a></td>
+      <td>
+        {% if showing %}<span class="badge good">Showing</span>
+        {% elif not a.is_published %}<span class="badge">Unpublished</span>
+        {% elif a.starts_on and a.starts_on > today %}<span class="badge">Starts {{ a.starts_on.strftime('%b %-d') }}</span>
+        {% else %}<span class="badge">Ended {{ a.ends_on.strftime('%b %-d') }}</span>{% endif %}
+      </td>
+      <td class="muted truncate">{{ a.link_url or '—' }}</td>
+      <td class="actions">
+        {{ post_button(url_for('admin.delete_announcement', announcement_id=a.id), 'Delete', confirm='Delete “' ~ a.title ~ '”?') }}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="placeholder">No announcements yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,6 +1,8 @@
 import re
+import secrets
 from datetime import date, datetime, timezone
 
+from flask_login import UserMixin
 from sqlalchemy import or_
 
 from .extensions import db
@@ -90,6 +92,20 @@ class Devotional(TimestampMixin, db.Model):
     def newest_first(cls):
         return cls.published().order_by(cls.date.desc(), cls.id.desc())
 
+    @classmethod
+    def unique_slug(cls, day, exclude_id=None):
+        """'2026-12-21', or '2026-12-21-2' if that date is already taken."""
+        base = day.isoformat()
+        stmt = db.select(cls.slug).where(cls.slug.like(f"{base}%"))
+        if exclude_id is not None:
+            stmt = stmt.where(cls.id != exclude_id)
+        taken = set(db.session.scalars(stmt))
+        slug, n = base, 2
+        while slug in taken:
+            slug = f"{base}-{n}"
+            n += 1
+        return slug
+
     @property
     def is_mp3(self):
         return self.audio_url.lower().split("?")[0].endswith(".mp3")
@@ -126,3 +142,33 @@ class Announcement(TimestampMixin, db.Model):
 
     def __repr__(self):
         return f"<Announcement {self.title!r}>"
+
+
+def new_login_nonce():
+    return secrets.token_hex(16)
+
+
+class Admin(UserMixin, TimestampMixin, db.Model):
+    """Someone allowed into /admin. They log in with Discord; there are no passwords."""
+
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    id = db.Column(db.Integer, primary_key=True)
+    # Discord's numeric user id (a "snowflake"), stored as text.
+    discord_id = db.Column(db.String(32), nullable=False, unique=True)
+    name = db.Column(db.String(100), nullable=False)
+    avatar_url = db.Column(db.String(500))
+    # Owners can add and remove other admins.
+    is_owner = db.Column(db.Boolean, nullable=False, default=False)
+    # Deactivated admins can't log in, and existing sessions stop working.
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+    last_login_at = db.Column(db.DateTime)
+    # Changes on every login, so a command-line login link works only once.
+    login_nonce = db.Column(db.String(32), nullable=False, default=new_login_nonce)
+
+    def record_login(self):
+        self.last_login_at = utcnow()
+        self.login_nonce = new_login_nonce()
+
+    def __repr__(self):
+        return f"<Admin {self.name} ({self.discord_id})>"

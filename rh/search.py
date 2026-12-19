@@ -52,6 +52,7 @@ class DevotionalSearch:
     tag: str = ""
     leader: str = ""
     year: int | None = None
+    include_unpublished: bool = False  # admin pages list drafts too
     terms: list = field(init=False)
 
     def __post_init__(self):
@@ -61,12 +62,13 @@ class DevotionalSearch:
         self.terms = parse_terms(self.q)
 
     @classmethod
-    def from_args(cls, args):
+    def from_args(cls, args, include_unpublished=False):
         return cls(
             q=args.get("q", ""),
             tag=args.get("tag", ""),
             leader=args.get("leader", ""),
             year=args.get("year", type=int),
+            include_unpublished=include_unpublished,
         )
 
     @property
@@ -79,7 +81,10 @@ class DevotionalSearch:
         return {k: v for k, v in args.items() if v}
 
     def statement(self):
-        stmt = Devotional.newest_first()
+        if self.include_unpublished:
+            stmt = db.select(Devotional).order_by(Devotional.date.desc(), Devotional.id.desc())
+        else:
+            stmt = Devotional.newest_first()
         conditions = [_term_clause(t) for t in self.terms]
         if self.tag:
             conditions.append(Devotional.tags.any(Tag.slug == self.tag))

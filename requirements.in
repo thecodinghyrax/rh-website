@@ -5,3 +5,7 @@ Flask-SQLAlchemy
 Flask-Migrate
 python-dotenv
 PyMySQL
+Flask-Login
+Flask-WTF
+requests
+azure-storage-blob

@@ -56,11 +56,14 @@ def test_devotional_list_is_newest_first_and_paginated(app, client):
     assert "Devotional 1" in page3
 
 
-def test_devotional_detail(client):
-    add_devotional(7, scripture="John 3:16")
+def test_devotional_detail_links_scripture(client):
+    add_devotional(7, scripture="John 3:16; Romans 8:28")
     response = client.get("/devotionals/2026-01-07")
     assert response.status_code == 200
-    assert "John 3:16" in response.get_data(as_text=True)
+    html = response.get_data(as_text=True)
+    assert "https://www.biblegateway.com/passage/?search=John+3%3A16%3B+Romans+8%3A28&amp;version=NIV" in html
+    # Also linked in the devotional list.
+    assert "biblegateway.com/passage/?search=John+3%3A16" in client.get("/devotionals").get_data(as_text=True)
 
 
 def test_unpublished_devotional_is_hidden(client):

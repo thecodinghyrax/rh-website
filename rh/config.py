@@ -1,6 +1,7 @@
 """Configuration, read from environment variables (see .env.example)."""
 
 import os
+from datetime import timedelta
 
 
 class Config:
@@ -15,6 +16,8 @@ class Config:
     }
 
     DEVOTIONALS_PER_PAGE = 10
+    # Scripture references link to Bible Gateway in this translation.
+    BIBLE_VERSION = os.environ.get("BIBLE_VERSION", "NIV")
 
     # Podcast feed (/devotionals/feed.xml)
     PODCAST_TITLE = "Renewed Hope Devotionals"
@@ -34,9 +37,39 @@ class Config:
     # X-Forwarded-* headers so generated links use https://.
     BEHIND_PROXY = os.environ.get("BEHIND_PROXY", "1") == "1"
 
+    # Public address of the site, used when a link is built outside a web
+    # request (e.g. `flask admin login-link`).
+    SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:5000").rstrip("/")
+
+    # Cookies only over HTTPS. Turned off automatically under `flask --debug run`.
+    SESSION_COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "1") == "1"
+    REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
+    SESSION_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_DURATION = timedelta(days=30)
+    WTF_CSRF_TIME_LIMIT = None  # tokens last for the session; long edit sessions shouldn't fail
+
+    # Discord login. Create an application at https://discord.com/developers/applications
+    DISCORD_CLIENT_ID = os.environ.get("DISCORD_CLIENT_ID")
+    DISCORD_CLIENT_SECRET = os.environ.get("DISCORD_CLIENT_SECRET")
+
+    # Azure Blob Storage for devotional audio (browser uploads straight to Azure).
+    AZURE_STORAGE_CONNECTION_STRING = os.environ.get("AZURE_STORAGE_CONNECTION_STRING")
+    AZURE_AUDIO_CONTAINER = os.environ.get("AZURE_AUDIO_CONTAINER", "devotionals")
+    MAX_AUDIO_MB = 300
+
 
 class TestConfig(Config):
     TESTING = True
     SECRET_KEY = "test"
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     SQLALCHEMY_ENGINE_OPTIONS = {}
+    WTF_CSRF_ENABLED = False  # tests that check CSRF turn it back on
+    SITE_URL = "http://localhost"
+    DISCORD_CLIENT_ID = "test-client"
+    DISCORD_CLIENT_SECRET = "test-secret"
+    # A well-formed but fake account; SAS tokens are signed locally, no network.
+    AZURE_STORAGE_CONNECTION_STRING = (
+        "DefaultEndpointsProtocol=https;AccountName=testaccount;"
+        "AccountKey=dGVzdGtleXRlc3RrZXl0ZXN0a2V5dGVzdGtleQ==;EndpointSuffix=core.windows.net"
+    )

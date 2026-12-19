@@ -121,7 +121,7 @@ def read_tables(lines, tables=WANTED_TABLES):
             for values in parse_values(line[insert.end():]):
                 if len(values) != len(columns[table]):
                     raise DumpFormatError(f"`{table}` row has {len(values)} values, expected {len(columns[table])}")
-                data[table].append(dict(zip(columns[table], values)))
+                data[table].append(dict(zip(columns[table], values, strict=True)))
     return data
 
 

@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import field, post_button %}
+{% block admin_title %}{{ 'Edit devotional' if devotional else 'New devotional' }}{% endblock %}
+
+{% block admin_content %}
+<p><a href="{{ url_for('admin.devotionals') }}">&larr; All devotionals</a></p>
+<h1>{{ devotional.title if devotional else 'New devotional' }}</h1>
+
+<form id="devotional-form" class="admin-form" method="post" novalidate
+      data-upload-endpoint="{{ url_for('admin.devotional_upload_url') }}"
+      data-suggest-endpoint="{{ url_for('admin.devotional_suggest_tags') }}"
+      data-max-mb="{{ max_audio_mb }}">
+  {{ form.csrf_token }}
+  {{ form.audio_bytes }}
+
+  <div class="form-grid">
+    {{ field(form.date) }}
+    {{ field(form.title, attrs={'placeholder': 'Devotionals for MM-DD-YYYY'}) }}
+    {{ field(form.leader, list='leader-list') }}
+    {{ field(form.scripture) }}
+  </div>
+  <datalist id="leader-list">{% for name in leaders %}<option value="{{ name }}">{% endfor %}</datalist>
+
+  <fieldset class="audio-box">
+    <legend>Recording</legend>
+    {% if uploads_enabled %}
+    <div class="upload js-only">
+      <label class="button secondary" for="audio-file">Choose MP3…</label>
+      <input type="file" id="audio-file" accept=".mp3,audio/mpeg" class="visually-hidden">
+      <span id="upload-status" class="hint" aria-live="polite">Uploads go straight to Azure. Up to {{ max_audio_mb }} MB.</span>
+      <progress id="upload-progress" max="100" value="0" hidden></progress>
+    </div>
+    {% endif %}
+    {{ field(form.audio_url, attrs={'placeholder': 'https://renewedhope.blob.core.windows.net/devotionals/…'}) }}
+    <audio id="audio-preview" controls preload="none" {% if form.audio_url.data %}src="{{ form.audio_url.data }}"{% else %}hidden{% endif %}></audio>
+  </fieldset>
+
+  {{ field(form.description, attrs={'rows': 6}) }}
+
+  <div class="field-with-help">
+    {{ field(form.tags, list='tag-list') }}
+    <datalist id="tag-list">{% for name in all_tags %}<option value="{{ name }}">{% endfor %}</datalist>
+    <div class="js-only">
+      <button type="button" id="suggest-tags" class="link-button">Suggest tags from the description</button>
+      <div id="tag-suggestions" class="chips" aria-live="polite"></div>
+    </div>
+  </div>
+
+  {{ field(form.is_published) }}
+
+  <div class="form-actions">
+    <button type="submit" class="button" id="save-button">{{ 'Save changes' if devotional else 'Add devotional' }}</button>
+    <a href="{{ url_for('admin.devotionals') }}">Cancel</a>
+  </div>
+</form>
+
+{% if devotional %}
+<div class="danger-zone">
+  {{ post_button(url_for('admin.delete_devotional', devotional_id=devotional.id), 'Delete this devotional',
+                 confirm='Delete “' ~ devotional.title ~ '”? This cannot be undone.', class_='button danger') }}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block admin_scripts %}
+<script src="{{ url_for('static', filename='js/devotional-form.js') }}"></script>
+{% endblock %}

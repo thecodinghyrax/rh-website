@@ -22,11 +22,21 @@
         {% set endpoint = request.endpoint or '' %}
         <a href="{{ url_for('public.home') }}" {% if endpoint == 'public.home' %}aria-current="page"{% endif %}>Home</a>
         <a href="{{ url_for('public.devotionals') }}" {% if endpoint.startswith('public.devotional') %}aria-current="page"{% endif %}>Devotionals</a>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('admin.dashboard') }}" {% if endpoint.startswith('admin.') %}aria-current="page"{% endif %}>Admin</a>
+        {% endif %}
       </nav>
     </div>
   </header>
 
   <main id="main" class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flashes" role="status">
+      {% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
 
