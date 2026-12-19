@@ -8,6 +8,10 @@
     <a href="{{ url_for('admin.dashboard') }}" {% if endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
     <a href="{{ url_for('admin.devotionals') }}" {% if 'devotional' in endpoint %}aria-current="page"{% endif %}>Devotionals</a>
     <a href="{{ url_for('admin.announcements') }}" {% if 'announcement' in endpoint %}aria-current="page"{% endif %}>Announcements</a>
+    <a href="{{ url_for('admin.guilds') }}" {% if 'guild' in endpoint or 'team' in endpoint or 'link' in endpoint or 'raiderio' in endpoint %}aria-current="page"{% endif %}>Guilds</a>
+    <a href="{{ url_for('admin.pages') }}" {% if 'page' in endpoint %}aria-current="page"{% endif %}>Page text</a>
+    <a href="{{ url_for('admin.gallery') }}" {% if 'gallery' in endpoint or 'image' in endpoint %}aria-current="page"{% endif %}>Gallery</a>
+    <a href="{{ url_for('admin.settings') }}" {% if endpoint == 'admin.settings' %}aria-current="page"{% endif %}>Settings</a>
     <a href="{{ url_for('admin.admins') }}" {% if 'admin' in endpoint.split('.')[-1] %}aria-current="page"{% endif %}>Admins</a>
   </nav>
   <div class="admin-user">

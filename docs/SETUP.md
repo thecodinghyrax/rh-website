@@ -1,4 +1,4 @@
-# One-time setup: Discord login, admins, and audio uploads
+# One-time setup: Discord login, admins, uploads and the Discord invite
 
 ## 1. Create the Discord application (5 minutes)
 
@@ -75,3 +75,32 @@ anything).
 
 Without step 3 the form still works: paste the recording's link instead of
 uploading.
+
+## 4. Pictures (gallery)
+
+Gallery pictures go in a second container, `images`, in the same storage
+account. The site creates it on the first upload with public read access for
+pictures only (people can view a picture by its link, but can't list the
+container). Nothing to do unless your storage account blocks public access: if
+an upload fails with a public-access error, open the storage account →
+**Settings → Configuration**, set **Allow Blob anonymous access** to
+*Enabled*, and save.
+
+Uploads go through the site (not straight from the browser), so no CORS rule
+is needed for pictures. Without an Azure connection string (e.g. locally),
+pictures are saved in `instance/uploads/` instead.
+
+## 5. Discord invite link
+
+Both invite links on the old site have expired. In Discord:
+
+1. Go to a **public** channel newcomers should land in (e.g. welcome or
+   general). An invite opens the channel it was made from, and a private
+   channel is a confusing first stop.
+2. Right-click that channel → **Invite People** (or click the person-plus icon
+   beside its name). The window should say "Recipients will land in #that-channel".
+3. Click the small blue **Edit invite link** at the bottom, set **Expire after**
+   to *Never* and **Max number of uses** to *No limit*, click **Generate a New
+   Link**, and copy it. Paste it
+in **Admin → Settings → Discord invite link**. Every "Join our Discord" button
+uses it; they stay hidden until it is set.

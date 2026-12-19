@@ -21,7 +21,11 @@
       <nav aria-label="Main">
         {% set endpoint = request.endpoint or '' %}
         <a href="{{ url_for('public.home') }}" {% if endpoint == 'public.home' %}aria-current="page"{% endif %}>Home</a>
+        <a href="{{ url_for('public.about') }}" {% if endpoint == 'public.about' %}aria-current="page"{% endif %}>About</a>
+        <a href="{{ url_for('public.guilds') }}" {% if endpoint == 'public.guilds' %}aria-current="page"{% endif %}>Our guilds</a>
         <a href="{{ url_for('public.devotionals') }}" {% if endpoint.startswith('public.devotional') %}aria-current="page"{% endif %}>Devotionals</a>
+        <a href="{{ url_for('public.gallery') }}" {% if endpoint == 'public.gallery' %}aria-current="page"{% endif %}>Gallery</a>
+        <a class="nav-cta" href="{{ url_for('public.join') }}" {% if endpoint == 'public.join' %}aria-current="page"{% endif %}>Join us</a>
         {% if current_user.is_authenticated %}
         <a href="{{ url_for('admin.dashboard') }}" {% if endpoint.startswith('admin.') %}aria-current="page"{% endif %}>Admin</a>
         {% endif %}

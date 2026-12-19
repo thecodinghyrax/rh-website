@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}How to join · Renewed Hope{% endblock %}
+{% block description %}No application needed: join the Renewed Hope Discord and say hello.{% endblock %}
+
+{% block content %}
+<article class="prose">
+  <h1>How to join</h1>
+  {% if discord_invite_url %}
+  <p><a class="button discord-button big" href="{{ discord_invite_url }}" target="_blank" rel="noopener">Join our Discord</a></p>
+  {% endif %}
+  <div class="rich">{{ html|safe }}</div>
+  <p><a href="{{ url_for('public.guilds') }}">See our guilds &rarr;</a></p>
+</article>
+{% endblock %}

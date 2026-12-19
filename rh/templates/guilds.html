@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_guilds.html" import guild_panel %}
+{% block title %}Where we play · Renewed Hope{% endblock %}
+{% block description %}Renewed Hope plays in three World of Warcraft guilds across Retail and WoW Forever.{% endblock %}
+
+{% block content %}
+<h1>Where we play</h1>
+<div class="rich lead-rich">{{ intro|safe }}</div>
+<div class="guild-grid">
+  {% for g, progress in guilds %}{{ guild_panel(g, progress) }}{% else %}<p class="placeholder">Guild details are coming soon.</p>{% endfor %}
+</div>
+<p class="cta-row"><a class="button" href="{{ url_for('public.join') }}">How to join</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Renewed Hope{% endblock %}
+
+{% block content %}
+<article class="prose">
+  <h1>{{ title }}</h1>
+  <div class="rich">{{ html|safe }}</div>
+</article>
+{% endblock %}

@@ -58,6 +58,16 @@ class Config:
     AZURE_AUDIO_CONTAINER = os.environ.get("AZURE_AUDIO_CONTAINER", "devotionals")
     MAX_AUDIO_MB = 300
 
+    # Gallery images (resized on the server, stored in Azure next to the audio).
+    AZURE_IMAGE_CONTAINER = os.environ.get("AZURE_IMAGE_CONTAINER", "images")
+    MAX_CONTENT_LENGTH = 30 * 1024 * 1024  # largest request the site accepts (image uploads)
+
+    # Raider.IO guild progression. Bump the expansion when a new one launches
+    # (Midnight is 11); the widget also checks the previous expansion.
+    RAIDERIO_EXPANSION_ID = int(os.environ.get("RAIDERIO_EXPANSION_ID", "11"))
+    RAIDERIO_CACHE_SECONDS = 3600
+    RAIDERIO_TIMEOUT = 4
+
 
 class TestConfig(Config):
     TESTING = True
@@ -65,6 +75,7 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     SQLALCHEMY_ENGINE_OPTIONS = {}
     WTF_CSRF_ENABLED = False  # tests that check CSRF turn it back on
+    RAIDERIO_TIMEOUT = 0.01
     SITE_URL = "http://localhost"
     DISCORD_CLIENT_ID = "test-client"
     DISCORD_CLIENT_SECRET = "test-secret"

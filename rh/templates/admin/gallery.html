@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import field, post_button %}
+{% block admin_title %}Gallery{% endblock %}
+
+{% block admin_content %}
+<h1>Gallery</h1>
+
+<form class="admin-form narrow-form card" method="post" enctype="multipart/form-data" novalidate>
+  {{ form.csrf_token }}
+  {{ field(form.images, attrs={'multiple': True, 'accept': 'image/*'}) }}
+  {{ field(form.caption) }}
+  <p class="hint">Big screenshots are fine: they're resized automatically. Pick several at once if you like.</p>
+  <div class="form-actions"><button type="submit" class="button">Upload</button></div>
+</form>
+
+<h2>Pictures</h2>
+<p class="hint">Hidden pictures stay available as guild and home page pictures.</p>
+<div class="admin-gallery">
+  {% for img in images %}
+  <div class="card admin-image {% if not img.is_published %}inactive{% endif %}" id="image-{{ img.id }}">
+    <a href="{{ img.url }}" target="_blank" rel="noopener"><img src="{{ img.thumb_url }}" alt="" loading="lazy"></a>
+    <form method="post" action="{{ url_for('admin.update_image', image_id=img.id) }}" class="admin-image-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="text" name="caption" value="{{ img.caption }}" placeholder="Caption" aria-label="Caption" maxlength="300">
+      <label class="check"><input type="checkbox" name="is_published" value="y" {% if img.is_published %}checked{% endif %}> Show in gallery</label>
+      <button type="submit" class="link-button">Save</button>
+    </form>
+    <div class="admin-image-actions">
+      {% if not loop.first %}{{ post_button(url_for('admin.move_image', image_id=img.id), '←', hidden={'direction': 'up'}, class_='icon-button') }}{% endif %}
+      {% if not loop.last %}{{ post_button(url_for('admin.move_image', image_id=img.id), '→', hidden={'direction': 'down'}, class_='icon-button') }}{% endif %}
+      {{ post_button(url_for('admin.delete_image', image_id=img.id), 'Remove', confirm='Remove this picture from the site?') }}
+    </div>
+  </div>
+  {% else %}
+  <p class="placeholder">No pictures yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

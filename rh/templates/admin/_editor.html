@@ -1,0 +1,14 @@
+{% macro editor(field, height='18rem') %}
+<div class="field editor-wrap">
+  <label for="{{ field.id }}">{{ field.label.text }}</label>
+  {{ field() }}
+  <div class="editor" data-editor-for="{{ field.id }}" style="min-height: {{ height }}"></div>
+  <noscript><p class="error">The visual editor needs JavaScript.</p></noscript>
+</div>
+{% endmacro %}
+
+{% macro editor_assets() %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/quill/quill.snow.css') }}">
+<script src="{{ url_for('static', filename='vendor/quill/quill.js') }}"></script>
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endmacro %}

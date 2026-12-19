@@ -76,11 +76,33 @@ first admin, and enabling direct-to-Azure MP3 uploads.
 .venv/bin/flask admin login-link Name               # one-time login link (10 minutes)
 ```
 
-Admins can add and edit devotionals (with MP3 upload and suggested tags),
-manage announcements (order, schedule, publish), and owners manage admins.
+Admins can:
+
+- add and edit devotionals (with MP3 upload and suggested tags)
+- manage announcements (order, schedule, publish)
+- edit the three guild panels: details, raid teams, links (Warcraft Logs,
+  Raider.IO, ...) and a picture
+- edit the home, About, How to join and guilds text with a visual editor
+- upload screenshots to the gallery (resized automatically)
+- change site settings: the Discord invite link, tagline, devotional time and
+  home page picture
+
+Owners also manage the admin list.
+
+### Guild commands
+
+```bash
+.venv/bin/flask guilds seed      # first run only: the three guilds with placeholder details
+.venv/bin/flask guilds refresh   # fetch Raider.IO progress now
+```
+
+Raider.IO progress is cached for an hour and refreshed when a page needs it, so
+no scheduled task is required. Raider.IO only covers retail guilds; leave the
+Raider.IO realm blank for WoW Forever guilds.
 
 ## Public features
 
+- `/`, `/about`, `/guilds`, `/join`, `/gallery`: editable community pages
 - `/devotionals`: search (every word must match; `"quoted phrases"` stay
   together) across titles, descriptions, leaders, scripture and tags, with
   topic, leader and year filters
@@ -115,7 +137,8 @@ First time:
 3. Databases tab: create a database (e.g. `rh_v2`), then in a MySQL console:
    `ALTER DATABASE \`USER$rh_v2\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
 4. Create `~/rh-site/.env` from `.env.example`: `SECRET_KEY`, `DATABASE_URL`, `SITE_URL`, Discord and Azure settings (see docs/SETUP.md).
-5. `flask db upgrade`, `flask import-legacy ~/db-backup.sql`, `flask devotionals fill-audio-sizes`, then `flask admin add YOUR_DISCORD_ID Drew --owner`
+5. `flask db upgrade`, `flask import-legacy ~/db-backup.sql`, `flask devotionals fill-audio-sizes`, `flask guilds seed`, then `flask admin add YOUR_DISCORD_ID Drew --owner`
+   Then log in and set the Discord invite link under **Admin → Settings**.
 6. Web tab: set source code to `~/rh-site`, virtualenv to the one above, static
    files URL `/static/` → `~/rh-site/rh/static`, and make the WSGI file:
 
@@ -144,7 +167,11 @@ rh/
   models.py          database tables
   public.py          public pages, podcast feed, sitemap
   auth.py            Discord login and one-time login links
-  admin.py           admin pages
+  admin.py           admin pages: devotionals, announcements, admins
+  admin_content.py   admin pages: guilds, page text, gallery, settings
+  content.py         editable page text, site settings, HTML cleaning
+  raiderio.py        Raider.IO progress (cached)
+  images.py          picture resizing and storage
   storage.py         Azure upload URLs
   tagging.py         tag and leader suggestions
   search.py          devotional search and filters

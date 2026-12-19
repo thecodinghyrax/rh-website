@@ -46,6 +46,7 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
 
     from . import models  # noqa: F401  (register models with Alembic)
+    from . import admin_content  # noqa: F401  (adds guild, page, gallery and settings routes)
     from .admin import bp as admin_bp
     from .auth import bp as auth_bp
     from .cli import register_cli
@@ -74,6 +75,8 @@ def create_app(config_class=Config):
 
     @app.context_processor
     def inject_globals():
-        return {"current_year": local_today().year}
+        from .content import site_context
+
+        return {"current_year": local_today().year, **site_context()}
 
     return app

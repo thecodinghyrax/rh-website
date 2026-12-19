@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import field %}
+{% block admin_title %}Settings{% endblock %}
+
+{% block admin_content %}
+<h1>Settings</h1>
+<form class="admin-form" method="post" novalidate>
+  {{ form.csrf_token }}
+  {% for s in settings %}{{ field(form[s.key]) }}{% endfor %}
+  <div class="form-actions"><button type="submit" class="button">Save settings</button></div>
+</form>
+{% endblock %}

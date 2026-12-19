@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Gallery · Renewed Hope{% endblock %}
+{% block description %}Screenshots from Renewed Hope's adventures in World of Warcraft.{% endblock %}
+
+{% block content %}
+<h1>Gallery</h1>
+{% if images %}
+<div class="gallery-grid">
+  {% for img in images %}
+  <figure>
+    <a href="{{ img.url }}" target="_blank" rel="noopener"><img src="{{ img.thumb_url }}" alt="{{ img.caption or 'Screenshot' }}" loading="lazy"></a>
+    {% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}
+  </figure>
+  {% endfor %}
+</div>
+{% else %}
+<p class="placeholder">Screenshots are coming soon.</p>
+{% endif %}
+{% endblock %}

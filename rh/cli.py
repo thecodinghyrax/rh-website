@@ -7,7 +7,8 @@ import click
 from .extensions import db
 from .legacy_import import import_dump
 from .auth import make_login_link
-from .models import Admin, Devotional, Tag
+from .models import Admin, Devotional, Guild, GuildLink, RaidTeam, Tag
+from .raiderio import refresh as refresh_raiderio
 from .tagging import suggest_leader, suggest_tags
 
 
@@ -30,6 +31,7 @@ def register_cli(app):
 
     app.cli.add_command(devotionals_cli)
     app.cli.add_command(admin_cli)
+    app.cli.add_command(guilds_cli)
 
 
 @click.group("admin")
@@ -222,3 +224,70 @@ def tag_devotional(slug, tags, remove):
             devotional.tags.append(tag)
     db.session.commit()
     click.echo(f"{slug}: {', '.join(t.name for t in devotional.tags) or '(no tags)'}")
+
+
+@click.group("guilds")
+def guilds_cli():
+    """Guild panel commands."""
+
+
+# Starting point from the GM's announcement; everything is editable in Admin -> Guilds.
+SEED_GUILDS = [
+    {
+        "name": "Renewed Hope", "game": "Retail", "faction": "Alliance", "realm": "Alexstrasza/Terokkar",
+        "tagline": "Our main home: Heroic and Normal raids, Mythic+ and everything retail.",
+        "recruiting": "Everyone welcome",
+        "description": "<p>Our main focus and longtime home. Join us for raids, Mythic+, delves, housing in "
+                       "Hope Heights, and all the other cool retail things.</p>",
+        "raiderio_realm": "alexstrasza",
+        "teams": [
+            {"name": "Progression raid", "focus": "Heroic", "schedule": "Tue & Thu, 7:30–10 PM Central"},
+            {"name": "Casual raid", "focus": "Normal", "schedule": "Sat, 8–10 PM Central"},
+        ],
+        "links": [
+            ("Warcraft Logs", "https://www.warcraftlogs.com/guild/us/alexstrasza/renewed%20hope"),
+            ("Raider.IO", "https://raider.io/guilds/us/alexstrasza/Renewed%20Hope"),
+            ("Armory", "https://worldofwarcraft.blizzard.com/en-us/guild/us/alexstrasza/renewed-hope"),
+        ],
+    },
+    {
+        "name": "Saved from the Wipe", "game": "WoW Forever", "faction": "Horde", "ruleset": "Normal", "gm": "Jason",
+        "tagline": "Raiding and endgame content in WoW Forever.",
+        "recruiting": "Raiders welcome",
+        "description": "<p>Our Horde guild in WoW Forever, focused on raiding and endgame content.</p>",
+        "teams": [{"name": "Raid team", "focus": "Endgame raiding", "schedule": "Schedule coming soon"}],
+        "links": [],
+    },
+    {
+        "name": "Renewed Hope", "game": "WoW Forever", "faction": "Alliance", "ruleset": "Normal",
+        "tagline": "Casual adventuring in WoW Forever.",
+        "recruiting": "Everyone welcome",
+        "description": "<p>Our Alliance guild in WoW Forever, focused on casual adventuring: leveling, dungeons "
+                       "and exploring together at your own pace.</p>",
+        "teams": [],
+        "links": [],
+    },
+]
+
+
+@guilds_cli.command("seed")
+def guilds_seed():
+    """Add the three starting guilds (only if there are no guilds yet)."""
+    if db.session.scalar(db.select(db.func.count(Guild.id))):
+        raise click.ClickException("Guilds already exist; edit them in Admin -> Guilds.")
+    for position, data in enumerate(SEED_GUILDS):
+        data = dict(data)
+        teams, links = data.pop("teams"), data.pop("links")
+        guild = Guild(sort_order=position, **data)
+        guild.raid_teams = [RaidTeam(sort_order=i, **t) for i, t in enumerate(teams)]
+        guild.links = [GuildLink(label=label, url=url, sort_order=i) for i, (label, url) in enumerate(links)]
+        db.session.add(guild)
+    db.session.commit()
+    click.echo(f"Added {len(SEED_GUILDS)} guilds. Edit them in Admin -> Guilds.")
+
+
+@guilds_cli.command("refresh")
+def guilds_refresh():
+    """Update Raider.IO progress for every guild that has a Raider.IO realm (for a scheduled task)."""
+    for guild in db.session.scalars(db.select(Guild).where(Guild.raiderio_realm.is_not(None))):
+        click.echo(f"{guild.name}: {'updated' if refresh_raiderio(guild) else 'failed'}")

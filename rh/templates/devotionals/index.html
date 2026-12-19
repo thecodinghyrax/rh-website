@@ -9,7 +9,7 @@
   <h1>Devotionals</h1>
   <a class="subscribe" href="{{ url_for('public.podcast_feed') }}" title="Copy this link into your podcast app">Podcast feed</a>
 </div>
-<p class="lead">Every Monday at 8:30 PM Central we meet in Discord for a short message and prayer time. Missed one? Listen here.</p>
+<p class="lead">{{ devotional_time }} we meet in Discord for a short message and prayer time. Missed one? Listen here.</p>
 
 <form class="search-form" method="get" action="{{ url_for('public.devotionals') }}" role="search">
   <div class="search-row">

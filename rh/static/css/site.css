@@ -195,3 +195,93 @@ code.copyable { font-size: 1.2rem; background: var(--bg); padding: 0.3rem 0.6rem
 .field input:not([type=checkbox]), .field select { height: 2.6rem; }
 .form-grid { align-items: start; }
 .audio-box audio { height: 2.75rem; align-self: start; margin-top: 0; }
+
+/* --- Phase 4: navigation, hero, pages ------------------------------------ */
+:root { --alliance: #3b6fd8; --horde: #c0392b; }
+nav { display: flex; flex-wrap: wrap; gap: 0.15rem; align-items: center; }
+nav a.nav-cta { background: var(--accent); color: #1a1407; font-weight: 600; margin-left: 0.25rem; }
+nav a.nav-cta:hover, nav a.nav-cta[aria-current="page"] { background: var(--accent-strong); color: #1a1407; }
+
+.hero.has-image {
+  background: linear-gradient(rgba(18, 20, 26, 0.55), rgba(18, 20, 26, 0.92)), var(--hero) center / cover no-repeat;
+  border-radius: var(--radius); padding: 3rem 1rem; margin-bottom: 1rem;
+}
+.cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.25rem; }
+.button.big { font-size: 1.1rem; padding: 0.7rem 1.4rem; }
+.intro { max-width: 46rem; margin: 1rem auto 0; text-align: center; font-size: 1.05rem; }
+
+.rich h2 { font-size: 1.35rem; margin-top: 1.75rem; }
+.rich h3 { font-size: 1.1rem; margin-top: 1.25rem; }
+.rich li { margin-bottom: 0.35rem; }
+.rich blockquote { border-left: 3px solid var(--accent); margin: 1rem 0; padding: 0.25rem 1rem; color: var(--muted); }
+.prose { max-width: 46rem; }
+.lead-rich { color: var(--muted); font-size: 1.1rem; max-width: 46rem; }
+
+/* --- Guild panels --------------------------------------------------------- */
+.guild-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; }
+.guild-panel { border-top: 4px solid var(--border); display: grid; gap: 0.6rem; }
+.guild-panel.faction-alliance { border-top-color: var(--alliance); }
+.guild-panel.faction-horde { border-top-color: var(--horde); }
+.guild-panel header > * { margin: 0; }
+.guild-image { width: calc(100% + 2.5rem); margin: -1.25rem -1.25rem 0.25rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; }
+.guild-game { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.faction-alliance .guild-game { color: #8fb0f0; }
+.faction-horde .guild-game { color: #f0958b; }
+.guild-name { font-size: 1.35rem; }
+.guild-tagline { margin: 0; }
+.recruiting { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.guild-panel .rich p:first-child { margin-top: 0; }
+.raid-team { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; }
+.raid-team h4 { margin: 0 0 0.4rem; }
+.raid-team dl { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.75rem; margin: 0; font-size: 0.92rem; }
+.raid-team dt { color: var(--muted); }
+.raid-team dd { margin: 0; }
+.progress { display: grid; gap: 0.6rem; }
+.progress > .hint:last-child { text-align: right; }
+.tier-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; }
+.tier-head span { color: var(--muted); }
+.bar { height: 0.5rem; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 0.3rem 0; }
+.bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-strong)); }
+.guild-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0 0; }
+.guild-links .button { font-size: 0.85rem; padding: 0.35rem 0.75rem; }
+
+/* --- Gallery -------------------------------------------------------------- */
+.gallery-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.gallery-grid.small { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+.gallery-grid figure { margin: 0; }
+.gallery-grid img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; display: block; border: 1px solid var(--border); }
+.gallery-grid a:hover img { border-color: var(--accent); }
+.gallery-grid figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.3rem; }
+
+/* --- Admin: gallery and editor -------------------------------------------- */
+.admin-gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.admin-image { padding: 0.75rem; display: grid; gap: 0.5rem; }
+.admin-image img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; display: block; }
+.admin-image.inactive img { opacity: 0.5; }
+.admin-image-form { display: grid; gap: 0.4rem; }
+.admin-image-form input[type=text] { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.5rem; }
+.admin-image-form .check { display: flex; gap: 0.4rem; align-items: center; font-size: 0.9rem; }
+.admin-image-actions { display: flex; gap: 0.5rem; align-items: center; }
+.admin-image-actions > :last-child { margin-left: auto; }
+.card.admin-form { padding: 1.25rem; }
+
+.field input[type=hidden] + .editor { margin-top: 0; }
+.ql-toolbar.ql-snow { background: var(--surface-2); border-color: var(--border) !important; border-radius: 6px 6px 0 0; }
+.ql-container.ql-snow { background: var(--bg); border-color: var(--border) !important; border-radius: 0 0 6px 6px; font: inherit; font-size: 1rem; color: var(--text); }
+.ql-editor { min-height: inherit; }
+.ql-editor.ql-blank::before { color: var(--muted); }
+.editor-wrap .ql-snow .ql-stroke { stroke: var(--text); }
+.editor-wrap .ql-snow .ql-fill { fill: var(--text); }
+.editor-wrap .ql-snow .ql-picker { color: var(--text); }
+.editor-wrap .ql-snow.ql-toolbar button:hover .ql-stroke, .editor-wrap .ql-snow.ql-toolbar button.ql-active .ql-stroke,
+.editor-wrap .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke, .editor-wrap .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke { stroke: var(--accent); }
+.editor-wrap .ql-snow.ql-toolbar button:hover .ql-fill, .editor-wrap .ql-snow.ql-toolbar button.ql-active .ql-fill { fill: var(--accent); }
+.editor-wrap .ql-snow.ql-toolbar .ql-picker-label:hover, .editor-wrap .ql-snow.ql-toolbar .ql-picker-label.ql-active,
+.editor-wrap .ql-snow.ql-toolbar .ql-picker-item:hover, .editor-wrap .ql-snow.ql-toolbar .ql-picker-item.ql-selected { color: var(--accent); }
+.editor-wrap .ql-snow .ql-picker-options { background: var(--surface); border-color: var(--border) !important; }
+.editor-wrap .ql-snow .ql-tooltip { background: var(--surface); color: var(--text); border-color: var(--border); box-shadow: none; z-index: 5; }
+.editor-wrap .ql-snow .ql-tooltip input[type=text] { background: var(--bg); color: var(--text); border-color: var(--border); }
+.editor-wrap .ql-snow a, .editor-wrap .ql-snow .ql-tooltip a { color: var(--accent); }
+.editor-wrap .ql-editor p, .editor-wrap .ql-editor ul, .editor-wrap .ql-editor ol, .editor-wrap .ql-editor blockquote { margin-bottom: .75rem; }
+.editor-wrap .ql-editor h2, .editor-wrap .ql-editor h3 { margin: 1rem 0 .5rem; }
+.editor-wrap .ql-editor > :first-child { margin-top: 0; }

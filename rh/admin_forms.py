@@ -2,7 +2,15 @@ from datetime import date, timedelta
 from urllib.parse import urlsplit
 
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, DateField, HiddenField, StringField, TextAreaField
+from wtforms import (
+    BooleanField,
+    DateField,
+    HiddenField,
+    MultipleFileField,
+    SelectField,
+    StringField,
+    TextAreaField,
+)
 from wtforms.validators import DataRequired, Length, Optional, Regexp, ValidationError
 
 
@@ -90,3 +98,62 @@ class AdminForm(FlaskForm):
     )
     name = StringField("Name", validators=[DataRequired(), Length(max=100)])
     is_owner = BooleanField("Owner (can manage other admins)")
+
+
+GAMES = ["Retail", "WoW Forever"]
+FACTIONS = ["Alliance", "Horde"]
+
+
+class GuildForm(FlaskForm):
+    name = StringField("Guild name", validators=[DataRequired(), Length(max=100)])
+    game = SelectField("Game", choices=GAMES)
+    faction = SelectField("Faction", choices=FACTIONS)
+    realm = StringField("Realm", validators=[Optional(), Length(max=100)],
+                        description="As players know it, e.g. “Alexstrasza/Terokkar”.")
+    region = SelectField("Region", choices=["US", "EU", "OCE"])
+    ruleset = StringField("Ruleset", validators=[Optional(), Length(max=50)], description="Optional, e.g. “Normal”.")
+    gm = StringField("Guild master", validators=[Optional(), Length(max=100)])
+    tagline = StringField("One-line summary", validators=[Optional(), Length(max=200)],
+                          description="Shown on the home page panel, e.g. “Our main home: raids, M+ and more.”")
+    recruiting = StringField("Recruiting", validators=[Optional(), Length(max=200)],
+                             description="Leave blank to hide the Recruiting badge.")
+    description = HiddenField("Description")  # filled by the visual editor
+    image_id = SelectField("Picture", coerce=str, validate_choice=False,
+                           description="Upload pictures in the Gallery, then pick one here.")
+    raiderio_realm = StringField("Raider.IO realm", validators=[Optional(), Length(max=100),
+                                 Regexp(r"^[a-z0-9-]+$", message="Lowercase realm slug, e.g. “alexstrasza”.")],
+                                 description="Retail only. The single realm in the guild's Raider.IO link, e.g. “alexstrasza”. "
+                                             "Leave blank to hide the progress widget.")
+    raiderio_name = StringField("Raider.IO guild name", validators=[Optional(), Length(max=100)],
+                                description="Only if it differs from the guild name.")
+    is_active = BooleanField("Show this guild on the site", default=True)
+
+
+class RaidTeamForm(FlaskForm):
+    name = StringField("Team name", validators=[DataRequired(), Length(max=100)])
+    focus = StringField("Focus", validators=[Optional(), Length(max=200)], description="e.g. “Heroic & Normal”")
+    schedule = StringField("When", validators=[Optional(), Length(max=200)],
+                           description="e.g. “Tue & Thu, 7:30–10 PM Central”")
+    recruiting = StringField("Looking for", validators=[Optional(), Length(max=300)],
+                             description="e.g. “A healer and ranged DPS”. Leave blank if full.")
+
+
+class GuildLinkForm(FlaskForm):
+    label = StringField("Button text", validators=[DataRequired(), Length(max=100)],
+                        description="e.g. “Warcraft Logs” or “Armory”")
+    url = StringField("Link", validators=[DataRequired(), Length(max=1000), web_url()])
+
+
+class ContentBlockForm(FlaskForm):
+    html = HiddenField("Content")
+
+
+class GalleryUploadForm(FlaskForm):
+    images = MultipleFileField("Pictures", validators=[DataRequired("Choose at least one picture.")])
+    caption = StringField("Caption", validators=[Optional(), Length(max=300)],
+                          description="Optional; applied to every picture in this upload. You can edit each one after.")
+
+
+class GalleryImageForm(FlaskForm):
+    caption = StringField("Caption", validators=[Optional(), Length(max=300)])
+    is_published = BooleanField("Show in gallery")

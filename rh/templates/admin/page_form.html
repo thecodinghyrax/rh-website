@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import post_button %}
+{% from "admin/_editor.html" import editor, editor_assets %}
+{% block admin_title %}{{ block.label }}{% endblock %}
+
+{% block admin_content %}
+<p><a href="{{ url_for('admin.pages') }}">&larr; All page text</a></p>
+<h1>{{ block.label }}</h1>
+<p class="hint">Appears on: {{ block.where }}.</p>
+<form class="admin-form" method="post">
+  {{ form.csrf_token }}
+  {{ editor(form.html) }}
+  <div class="form-actions">
+    <button type="submit" class="button">Save</button>
+    <a href="{{ url_for('admin.pages') }}">Cancel</a>
+  </div>
+</form>
+<div class="danger-zone">
+  {{ post_button(url_for('admin.reset_page', key=block.key), 'Reset to the original text',
+                 confirm='Replace this section with the original text? Your changes will be lost.') }}
+</div>
+{% endblock %}
+
+{% block admin_scripts %}{{ editor_assets() }}{% endblock %}

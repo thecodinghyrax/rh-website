@@ -172,3 +172,118 @@ class Admin(UserMixin, TimestampMixin, db.Model):
 
     def __repr__(self):
         return f"<Admin {self.name} ({self.discord_id})>"
+
+
+class GalleryImage(TimestampMixin, db.Model):
+    """An uploaded screenshot. Shown in the gallery when published, and can be
+    picked as a guild's picture or the home page picture either way."""
+
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    id = db.Column(db.Integer, primary_key=True)
+    caption = db.Column(db.String(300), nullable=False, default="")
+    url = db.Column(db.String(1000), nullable=False)        # full size (max 2000 px)
+    thumb_url = db.Column(db.String(1000), nullable=False)  # ~600 px, for grids
+    width = db.Column(db.Integer)
+    height = db.Column(db.Integer)
+    sort_order = db.Column(db.Integer, nullable=False, default=0)
+    is_published = db.Column(db.Boolean, nullable=False, default=True)
+
+    @classmethod
+    def ordered(cls):
+        return db.select(cls).order_by(cls.sort_order, cls.id.desc())
+
+    def __repr__(self):
+        return f"<GalleryImage {self.id} {self.caption!r}>"
+
+
+class Guild(TimestampMixin, db.Model):
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    game = db.Column(db.String(50), nullable=False)       # "Retail", "WoW Forever"
+    faction = db.Column(db.String(20), nullable=False)    # "Alliance", "Horde"
+    realm = db.Column(db.String(100), nullable=False, default="")
+    region = db.Column(db.String(10), nullable=False, default="US")
+    ruleset = db.Column(db.String(50))                    # e.g. "Normal"
+    gm = db.Column(db.String(100))
+    tagline = db.Column(db.String(200), nullable=False, default="")
+    description = db.Column(db.Text, nullable=False, default="")  # cleaned HTML
+    recruiting = db.Column(db.String(200))                # e.g. "Open to everyone"
+    image_id = db.Column(db.ForeignKey("gallery_image.id", ondelete="SET NULL"))
+    sort_order = db.Column(db.Integer, nullable=False, default=0)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+    # Raider.IO: shown when raiderio_realm is set (a single realm slug, e.g. "alexstrasza").
+    raiderio_realm = db.Column(db.String(100))
+    raiderio_name = db.Column(db.String(100))             # defaults to the guild name
+    raiderio_data = db.Column(db.Text)                    # cached summary (JSON)
+    raiderio_fetched_at = db.Column(db.DateTime)
+
+    image = db.relationship(GalleryImage)
+    raid_teams = db.relationship("RaidTeam", back_populates="guild", order_by="RaidTeam.sort_order",
+                                 cascade="all, delete-orphan")
+    links = db.relationship("GuildLink", back_populates="guild", order_by="GuildLink.sort_order",
+                            cascade="all, delete-orphan")
+
+    @classmethod
+    def active_ordered(cls):
+        return db.select(cls).where(cls.is_active.is_(True)).order_by(cls.sort_order, cls.id)
+
+    @property
+    def faction_key(self):
+        return (self.faction or "").lower()
+
+    @property
+    def has_raiderio_link(self):
+        return any("raider.io" in (link.url or "").lower() for link in self.links)
+
+    def __repr__(self):
+        return f"<Guild {self.name} ({self.game} {self.faction})>"
+
+
+class RaidTeam(db.Model):
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    id = db.Column(db.Integer, primary_key=True)
+    guild_id = db.Column(db.ForeignKey("guild.id", ondelete="CASCADE"), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    focus = db.Column(db.String(200), nullable=False, default="")       # "Heroic & Normal"
+    schedule = db.Column(db.String(200), nullable=False, default="")    # "Tue & Thu, 7:30-10 PM Central"
+    recruiting = db.Column(db.String(300), nullable=False, default="")  # "Healers and ranged DPS"
+    sort_order = db.Column(db.Integer, nullable=False, default=0)
+
+    guild = db.relationship(Guild, back_populates="raid_teams")
+
+
+class GuildLink(db.Model):
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    id = db.Column(db.Integer, primary_key=True)
+    guild_id = db.Column(db.ForeignKey("guild.id", ondelete="CASCADE"), nullable=False)
+    label = db.Column(db.String(100), nullable=False)
+    url = db.Column(db.String(1000), nullable=False)
+    sort_order = db.Column(db.Integer, nullable=False, default=0)
+
+    guild = db.relationship(Guild, back_populates="links")
+
+
+class ContentBlock(db.Model):
+    """Admin-edited HTML for a named spot on the site (see rh/content.py)."""
+
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    key = db.Column(db.String(50), primary_key=True)
+    html = db.Column(db.Text, nullable=False, default="")
+    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+    updated_by = db.Column(db.String(100))
+
+
+class SiteSetting(db.Model):
+    """A simple key/value setting (see rh/content.py for the list)."""
+
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    key = db.Column(db.String(50), primary_key=True)
+    value = db.Column(db.Text, nullable=False, default="")

@@ -56,6 +56,10 @@ markupsafe==3.0.4
     #   mako
     #   werkzeug
     #   wtforms
+nh3==0.3.8
+    # via -r requirements.in
+pillow==12.3.0
+    # via -r requirements.in
 pycparser==3.11
     # via cffi
 pymysql==1.2.4

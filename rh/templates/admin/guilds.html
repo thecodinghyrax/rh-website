@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import post_button %}
+{% block admin_title %}Guilds{% endblock %}
+
+{% block admin_content %}
+<div class="page-heading">
+  <h1>Guilds</h1>
+  <a class="button" href="{{ url_for('admin.new_guild') }}">+ Add guild</a>
+</div>
+<p class="hint">Each guild is a panel on the home page and the “Our guilds” page, in this order.</p>
+
+<table class="admin-table">
+  <thead><tr><th>Order</th><th>Guild</th><th>Game</th><th>Raid teams</th><th></th></tr></thead>
+  <tbody>
+  {% for g in guilds %}
+    <tr class="{% if not g.is_active %}inactive{% endif %}">
+      <td class="nowrap">
+        {% if not loop.first %}{{ post_button(url_for('admin.move_guild', guild_id=g.id), '↑', hidden={'direction': 'up'}, class_='icon-button') }}{% endif %}
+        {% if not loop.last %}{{ post_button(url_for('admin.move_guild', guild_id=g.id), '↓', hidden={'direction': 'down'}, class_='icon-button') }}{% endif %}
+      </td>
+      <td><a href="{{ url_for('admin.edit_guild', guild_id=g.id) }}">{{ g.name }}</a>{% if not g.is_active %} <span class="badge">Hidden</span>{% endif %}</td>
+      <td>{{ g.game }} · {{ g.faction }}</td>
+      <td>{{ g.raid_teams|length or '—' }}</td>
+      <td class="actions">{{ post_button(url_for('admin.delete_guild', guild_id=g.id), 'Delete', confirm='Delete ' ~ g.name ~ ' and its raid teams and links?') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="placeholder">No guilds yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -9,3 +9,5 @@ Flask-Login
 Flask-WTF
 requests
 azure-storage-blob
+nh3
+Pillow
