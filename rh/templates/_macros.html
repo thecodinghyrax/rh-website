@@ -1,15 +1,44 @@
+{# Title band at the top of interior pages. Optional extra content goes in a call block. #}
+{% macro page_band(title, eyebrow=None) %}
+<header class="page-band">
+  <div class="container">
+    {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+    <h1>{{ title }}</h1>
+    {% if caller %}{{ caller() }}{% endif %}
+  </div>
+</header>
+{% endmacro %}
+
+{% macro section_head(id, title, link_url=None, link_label=None) %}
+<div class="section-head">
+  <h2 class="section-title" id="{{ id }}">{{ title }}</h2>
+  {% if link_url %}<a class="button outline" href="{{ link_url }}">{{ link_label }}</a>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro devotional_meta(d, terms=[], long_date=False) %}
+<p class="meta">
+  <time datetime="{{ d.date.isoformat() }}">{{ d.date.strftime('%A, %B %-d, %Y' if long_date else '%B %-d, %Y') }}</time>
+  {% if d.leader %}<span aria-hidden="true">·</span> Led by <a href="{{ url_for('public.devotionals', leader=d.leader) }}">{{ d.leader|highlight(terms) }}</a>{% endif %}
+  {% if d.scripture %}<span aria-hidden="true">·</span> <a href="{{ d.scripture|bible_url }}" target="_blank" rel="noopener" title="Read on Bible Gateway">{{ d.scripture|highlight(terms) }}</a>{% endif %}
+</p>
+{% endmacro %}
+
 {% macro devotional_card(d, heading_level=3, terms=[]) %}
 <article class="card devotional-card">
-  <h{{ heading_level }} class="card-title">
-    <a href="{{ url_for('public.devotional', slug=d.slug) }}">{{ d.title|highlight(terms) }}</a>
-  </h{{ heading_level }}>
-  <p class="meta">
-    <time datetime="{{ d.date.isoformat() }}">{{ d.date.strftime('%B %-d, %Y') }}</time>
-    {% if d.leader %}<span aria-hidden="true">·</span> Led by <a href="{{ url_for('public.devotionals', leader=d.leader) }}">{{ d.leader|highlight(terms) }}</a>{% endif %}
-    {% if d.scripture %}<span aria-hidden="true">·</span> <a href="{{ d.scripture|bible_url }}" target="_blank" rel="noopener">{{ d.scripture|highlight(terms) }}</a>{% endif %}
-  </p>
-  {% if d.description %}<p class="description">{{ d.description|highlight(terms) }}</p>{% endif %}
-  {{ tag_list(d.tags) }}
+  <div class="date-tile" aria-hidden="true">
+    <span class="m">{{ d.date.strftime('%b') }}</span>
+    <span class="d">{{ d.date.day }}</span>
+    <span class="y">{{ d.date.year }}</span>
+  </div>
+  <div>
+    <h{{ heading_level }} class="card-title">
+      <a href="{{ url_for('public.devotional', slug=d.slug) }}">{{ d.title|highlight(terms) }}</a>
+    </h{{ heading_level }}>
+    {{ devotional_meta(d, terms) }}
+    {% if d.description %}<p class="description">{{ d.description|highlight(terms) }}</p>{% endif %}
+    {{ tag_list(d.tags) }}
+  </div>
   {{ audio_player(d) }}
 </article>
 {% endmacro %}
@@ -28,6 +57,6 @@
   <a href="{{ d.audio_url }}">Download the recording</a>
 </audio>
 {% else %}
-<p><a href="{{ d.audio_url }}" target="_blank" rel="noopener">Listen to this recording &rarr;</a></p>
+<p class="listen-link"><a href="{{ d.audio_url }}" target="_blank" rel="noopener">Listen to this recording &rarr;</a></p>
 {% endif %}
 {% endmacro %}

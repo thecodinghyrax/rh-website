@@ -1,15 +1,19 @@
 {% extends "base.html" %}
-{% from "_macros.html" import devotional_card %}
+{% from "_macros.html" import devotional_card, page_band %}
 
 {% block title %}{% if search.active %}Search devotionals{% else %}Devotionals{% endif %} · Renewed Hope{% endblock %}
 {% block description %}Recordings of the Renewed Hope weekly devotional, every Monday at 8:30 PM Central on Discord.{% endblock %}
 
-{% block content %}
-<div class="page-heading">
-  <h1>Devotionals</h1>
-  <a class="subscribe" href="{{ url_for('public.podcast_feed') }}" title="Copy this link into your podcast app">Podcast feed</a>
+{% block hero %}
+{% call page_band('Devotionals', devotional_time) %}
+<div class="band-row">
+  <p class="lead">We meet in Discord for a short message and prayer time. Everyone is welcome. Missed one? Listen here.</p>
+  <a class="button outline" href="{{ url_for('public.podcast_feed') }}" title="Copy this link into your podcast app">Podcast feed</a>
 </div>
-<p class="lead">{{ devotional_time }} we meet in Discord for a short message and prayer time. Missed one? Listen here.</p>
+{% endcall %}
+{% endblock %}
+
+{% block content %}
 
 <form class="search-form" method="get" action="{{ url_for('public.devotionals') }}" role="search">
   <div class="search-row">

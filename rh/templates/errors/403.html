@@ -2,7 +2,8 @@
 {% block title %}Not allowed · Renewed Hope{% endblock %}
 
 {% block content %}
-<section class="hero">
+<section class="error-page">
+  <p class="eyebrow">403</p>
   <h1>You shall not pass</h1>
   <p class="lead">You don't have permission to do that. Only owners can manage admins.</p>
   <p><a class="button" href="{{ url_for('public.home') }}">Back to the home page</a></p>

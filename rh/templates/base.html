@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Renewed Hope{% endblock %}</title>
   <meta name="description" content="{% block description %}Renewed Hope: a Christian World of Warcraft community, playing together in Retail and WoW Forever.{% endblock %}">
-  <meta property="og:image" content="{{ url_for('static', filename='img/logo.jpg', _external=True) }}">
-  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <meta name="theme-color" content="#0b0f17">
+  <meta property="og:site_name" content="Renewed Hope">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:image" content="{{ url_for('static', filename='img/og-image.jpg', _external=True) }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="48x48">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/barlow-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/barlow-semi-condensed-700-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
   <link rel="alternate" type="application/rss+xml" title="Renewed Hope Devotionals" href="{{ url_for('public.podcast_feed') }}">
 </head>
@@ -15,38 +23,56 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="{{ url_for('public.home') }}">
-        <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="" width="38" height="40">
+        <img src="{{ url_for('static', filename='img/crest-96.jpg') }}" alt="" width="40" height="40">
         <span>Renewed Hope</span>
       </a>
-      <nav aria-label="Main">
+      <nav class="site-nav" aria-label="Main">
         {% set endpoint = request.endpoint or '' %}
         <a href="{{ url_for('public.home') }}" {% if endpoint == 'public.home' %}aria-current="page"{% endif %}>Home</a>
         <a href="{{ url_for('public.about') }}" {% if endpoint == 'public.about' %}aria-current="page"{% endif %}>About</a>
         <a href="{{ url_for('public.guilds') }}" {% if endpoint == 'public.guilds' %}aria-current="page"{% endif %}>Our guilds</a>
         <a href="{{ url_for('public.devotionals') }}" {% if endpoint.startswith('public.devotional') %}aria-current="page"{% endif %}>Devotionals</a>
         <a href="{{ url_for('public.gallery') }}" {% if endpoint == 'public.gallery' %}aria-current="page"{% endif %}>Gallery</a>
-        <a class="nav-cta" href="{{ url_for('public.join') }}" {% if endpoint == 'public.join' %}aria-current="page"{% endif %}>Join us</a>
         {% if current_user.is_authenticated %}
         <a href="{{ url_for('admin.dashboard') }}" {% if endpoint.startswith('admin.') %}aria-current="page"{% endif %}>Admin</a>
         {% endif %}
+        <a class="nav-cta" href="{{ url_for('public.join') }}" {% if endpoint == 'public.join' %}aria-current="page"{% endif %}>Join us</a>
       </nav>
     </div>
   </header>
 
-  <main id="main" class="container">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    <div class="flashes" role="status">
-      {% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}
+  <main id="main">
+    {% block hero %}{% endblock %}
+    <div class="container page-body">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flashes" role="status">
+        {% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
     </div>
-    {% endif %}
-    {% endwith %}
-    {% block content %}{% endblock %}
   </main>
 
   <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="{{ url_for('static', filename='img/crest-96.jpg') }}" alt="" width="44" height="44">
+        <div>
+          <strong>Renewed Hope</strong>
+          <span>A Christian World of Warcraft community</span>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        {% if discord_invite_url %}<a href="{{ discord_invite_url }}" target="_blank" rel="noopener">Discord</a>{% endif %}
+        <a href="{{ url_for('public.join') }}">How to join</a>
+        <a href="{{ url_for('public.devotionals') }}">Devotionals</a>
+        <a href="{{ url_for('public.podcast_feed') }}">Podcast feed</a>
+      </nav>
+    </div>
     <div class="container">
-      <p>&copy; {{ current_year }} Renewed Hope. World of Warcraft is a trademark of Blizzard Entertainment.</p>
+      <p class="legal">&copy; {{ current_year }} Renewed Hope. World of Warcraft is a trademark of Blizzard Entertainment, Inc. This is a fan community site and is not affiliated with Blizzard.</p>
     </div>
   </footer>
   {% block scripts %}{% endblock %}

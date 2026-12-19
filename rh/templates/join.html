@@ -1,14 +1,23 @@
 {% extends "base.html" %}
+{% from "_macros.html" import page_band %}
 {% block title %}How to join · Renewed Hope{% endblock %}
 {% block description %}No application needed: join the Renewed Hope Discord and say hello.{% endblock %}
 
+{% block hero %}
+{% call page_band('How to join', 'Everyone welcome') %}
+{% if discord_invite_url %}
+<p class="cta-row"><a class="button big" href="{{ discord_invite_url }}" target="_blank" rel="noopener">Join our Discord</a></p>
+{% endif %}
+{% endcall %}
+{% endblock %}
+
 {% block content %}
-<article class="prose">
-  <h1>How to join</h1>
-  {% if discord_invite_url %}
-  <p><a class="button discord-button big" href="{{ discord_invite_url }}" target="_blank" rel="noopener">Join our Discord</a></p>
-  {% endif %}
-  <div class="rich">{{ html|safe }}</div>
-  <p><a href="{{ url_for('public.guilds') }}">See our guilds &rarr;</a></p>
-</article>
+<div class="prose-layout">
+  <article class="rich prose">{{ html|safe }}</article>
+  <aside class="card side-card">
+    <h2>Find your guild</h2>
+    <p>One community, three guilds across Retail and WoW Forever. Play in one or all of them.</p>
+    <a class="button secondary" href="{{ url_for('public.guilds') }}">See our guilds</a>
+  </aside>
+</div>
 {% endblock %}

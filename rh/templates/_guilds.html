@@ -1,12 +1,12 @@
 {% macro guild_panel(g, progress, compact=False) %}
 <article class="card guild-panel faction-{{ g.faction_key }}">
-  {% if g.image and not compact %}
+  {% if g.image %}
   <img class="guild-image" src="{{ g.image.thumb_url }}" alt="{{ g.image.caption }}" loading="lazy">
   {% endif %}
   <header>
     <p class="guild-game">{{ g.game }} · {{ g.faction }}{% if g.ruleset %} · {{ g.ruleset }}{% endif %}</p>
     <h3 class="guild-name">{{ g.name }}</h3>
-    {% if g.realm %}<p class="meta">{{ g.realm }}{% if g.region %} ({{ g.region }}){% endif %}{% if g.gm %} · GM {{ g.gm }}{% endif %}</p>{% endif %}
+    {% if g.realm or g.gm %}<p class="meta">{{ g.realm }}{% if g.realm and g.region %} ({{ g.region }}){% endif %}{% if g.realm and g.gm %} · {% endif %}{% if g.gm %}GM {{ g.gm }}{% endif %}</p>{% endif %}
   </header>
   {% if g.tagline %}<p class="guild-tagline">{{ g.tagline }}</p>{% endif %}
   {% if g.recruiting %}<p class="recruiting"><span class="badge good">Recruiting</span> {{ g.recruiting }}</p>{% endif %}
@@ -37,13 +37,13 @@
       {% if tier.realm_rank %}<p class="hint">#{{ tier.realm_rank }} on the realm</p>{% endif %}
     </div>
     {% endfor %}
-    {% if progress.profile_url and (compact or not g.has_raiderio_link) %}<p class="hint"><a href="{{ progress.profile_url }}" target="_blank" rel="noopener">More on Raider.IO</a></p>{% endif %}
+    {% if progress.profile_url and (compact or not g.has_raiderio_link) %}<p class="hint"><a class="ext" href="{{ progress.profile_url }}" target="_blank" rel="noopener">More on Raider.IO</a></p>{% endif %}
   </section>
   {% endif %}
 
   {% if g.links and not compact %}
   <p class="guild-links">
-    {% for link in g.links %}<a class="button secondary" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{% endfor %}
+    {% for link in g.links %}<a class="button secondary small ext" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{% endfor %}
   </p>
   {% endif %}
 </article>

@@ -1,30 +1,49 @@
 {% extends "base.html" %}
-{% from "_macros.html" import devotional_card %}
+{% from "_macros.html" import section_head, devotional_meta, audio_player %}
 {% from "_guilds.html" import guild_panel %}
 
-{% block content %}
-<section class="hero {% if hero %}has-image{% endif %}" {% if hero %}style="--hero: url('{{ hero.url }}')"{% endif %}>
-  <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="Renewed Hope crest" width="114" height="120">
-  <h1>Renewed Hope</h1>
-  <p class="lead">{{ tagline }}</p>
-  <p class="cta-row">
-    {% if discord_invite_url %}<a class="button discord-button" href="{{ discord_invite_url }}" target="_blank" rel="noopener">Join our Discord</a>{% endif %}
-    <a class="button secondary" href="{{ url_for('public.join') }}">How to join</a>
-  </p>
+{% block hero %}
+<section class="hero" aria-labelledby="site-title">
+  {% if hero %}
+  <img class="hero-art" src="{{ hero.url }}" alt="" fetchpriority="high">
+  {% else %}
+  <img class="hero-art" src="{{ url_for('static', filename='img/hero-1400.jpg') }}"
+       srcset="{{ url_for('static', filename='img/hero-1400.jpg') }} 1400w, {{ url_for('static', filename='img/hero-2400.jpg') }} 2400w"
+       sizes="100vw" width="2400" height="946" alt="" fetchpriority="high">
+  {% endif %}
+  <div class="container hero-panel">
+    <h1 class="hero-crest" id="site-title">
+      <img src="{{ url_for('static', filename='img/crest-360.jpg') }}" alt="Renewed Hope" width="180" height="180">
+    </h1>
+    <p class="eyebrow">Retail &amp; WoW Forever · Alliance &amp; Horde</p>
+    <p class="hero-tagline">{{ tagline }}</p>
+    <div class="hero-actions">
+      {% if discord_invite_url %}
+      <a class="button big" href="{{ discord_invite_url }}" target="_blank" rel="noopener">Join our Discord</a>
+      <a class="button big secondary" href="{{ url_for('public.join') }}">How to join</a>
+      {% else %}
+      <a class="button big" href="{{ url_for('public.join') }}">How to join</a>
+      <a class="button big secondary" href="{{ url_for('public.guilds') }}">Our guilds</a>
+      {% endif %}
+    </div>
+  </div>
 </section>
+{% endblock %}
 
+{% block content %}
 <div class="rich intro">{{ intro|safe }}</div>
 
 {% if announcements %}
-<section aria-labelledby="announcements-heading">
-  <h2 id="announcements-heading">Announcements</h2>
+<section class="section" aria-labelledby="announcements-heading">
+  {{ section_head('announcements-heading', 'Announcements') }}
   <div class="grid">
     {% for a in announcements %}
-    <article class="card">
+    <article class="card news-card">
+      <p class="card-label">News</p>
       <h3 class="card-title">{{ a.title }}</h3>
       {% if a.body %}<p>{{ a.body }}</p>{% endif %}
       {% if a.link_url %}
-      <p><a class="button" href="{{ a.link_url }}" target="_blank" rel="noopener">{{ a.link_label or 'Learn more' }}</a></p>
+      <p class="card-actions"><a class="button secondary small" href="{{ a.link_url }}" target="_blank" rel="noopener">{{ a.link_label or 'Learn more' }}</a></p>
       {% endif %}
     </article>
     {% endfor %}
@@ -33,29 +52,42 @@
 {% endif %}
 
 {% if guilds %}
-<section aria-labelledby="guilds-heading">
-  <h2 id="guilds-heading">Where we play</h2>
-  <div class="guild-grid">
+<section class="section" aria-labelledby="guilds-heading">
+  {{ section_head('guilds-heading', 'Where we play', url_for('public.guilds'), 'More') }}
+  <div class="guild-grid compact">
     {% for g, progress in guilds %}{{ guild_panel(g, progress, compact=True) }}{% endfor %}
   </div>
-  <p><a href="{{ url_for('public.guilds') }}">More about our guilds &rarr;</a></p>
 </section>
 {% endif %}
 
 {% if latest %}
-<section aria-labelledby="latest-heading">
-  <h2 id="latest-heading">Latest devotional</h2>
-  <p class="hint">{{ devotional_time }} in Discord.</p>
-  {{ devotional_card(latest) }}
-  <p><a href="{{ url_for('public.devotionals') }}">All devotionals &rarr;</a></p>
+<section class="section" aria-labelledby="latest-heading">
+  {{ section_head('latest-heading', 'Latest devotional', url_for('public.devotionals'), 'All devotionals') }}
+  <article class="feature">
+    <div class="feature-art">
+      <img src="{{ url_for('static', filename='img/devotional-art.jpg') }}" alt="" loading="lazy" width="720" height="720">
+    </div>
+    <div class="feature-body">
+      <p class="eyebrow">{{ devotional_time }} in Discord</p>
+      <h3 class="card-title"><a href="{{ url_for('public.devotional', slug=latest.slug) }}">{{ latest.title }}</a></h3>
+      {{ devotional_meta(latest) }}
+      {% if latest.description %}<p class="description">{{ latest.description }}</p>{% endif %}
+      {{ audio_player(latest) }}
+    </div>
+  </article>
 </section>
 {% endif %}
 
 {% if images %}
-<section aria-labelledby="gallery-heading">
-  <h2 id="gallery-heading">From the gallery</h2>
+<section class="section" aria-labelledby="gallery-heading">
+  {{ section_head('gallery-heading', 'From the gallery', url_for('public.gallery'), 'See all') }}
   <div class="gallery-grid small">
-    {% for img in images %}<a href="{{ url_for('public.gallery') }}"><img src="{{ img.thumb_url }}" alt="{{ img.caption or 'Screenshot' }}" loading="lazy"></a>{% endfor %}
+    {% for img in images[:4] %}
+    <figure>
+      <a href="{{ url_for('public.gallery') }}"><img src="{{ img.thumb_url }}" alt="{{ img.caption or 'Screenshot' }}" loading="lazy"></a>
+      {% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}
+    </figure>
+    {% endfor %}
   </div>
 </section>
 {% endif %}
