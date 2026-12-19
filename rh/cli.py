@@ -1,3 +1,4 @@
+import csv
 import urllib.error
 import urllib.request
 
@@ -6,6 +7,7 @@ import click
 from .extensions import db
 from .legacy_import import import_dump
 from .models import Devotional, Tag
+from .tagging import suggest_leader, suggest_tags
 
 
 def register_cli(app):
@@ -62,6 +64,93 @@ def fill_audio_sizes(limit):
                     db.session.commit()
     db.session.commit()
     click.echo(f"{filled} sizes filled, {failed} failed.")
+
+
+SUGGESTION_COLUMNS = [
+    "slug", "date", "title", "leader", "suggested_leader", "leader_note",
+    "tags", "suggested_tags", "why", "description",
+]
+
+
+@devotionals_cli.command("suggest-tags")
+@click.argument("out_path", type=click.Path(dir_okay=False, writable=True))
+@click.option("--include-tagged", is_flag=True, help="Also list devotionals that already have tags.")
+def suggest_tags_command(out_path, include_tagged):
+    """Write tag and leader suggestions to a CSV for review.
+
+    Open the CSV in a spreadsheet, fix the suggested_tags column (tags
+    separated by ";") and suggested_leader column, then run apply-suggestions.
+    """
+    known = set(db.session.scalars(db.select(Devotional.leader).where(Devotional.leader.is_not(None))))
+    rows = []
+    for d in db.session.scalars(db.select(Devotional).order_by(Devotional.date.desc())):
+        if d.tags and not include_tagged:
+            continue
+        tags = suggest_tags(f"{d.title}\n{d.description}")
+        leader, note = (None, None) if d.leader else suggest_leader(d.description, known)
+        if not tags and not leader and not d.description:
+            continue
+        rows.append({
+            "slug": d.slug,
+            "date": d.date.isoformat(),
+            "title": d.title,
+            "leader": d.leader or "",
+            "suggested_leader": leader or "",
+            "leader_note": note or "",
+            "tags": "; ".join(t.name for t in d.tags),
+            "suggested_tags": "; ".join(name for name, _ in tags),
+            "why": " | ".join(f"{name}: {', '.join(words)}" for name, words in tags),
+            "description": d.description,
+        })
+    # utf-8-sig so Excel opens curly quotes and dashes correctly.
+    with open(out_path, "w", newline="", encoding="utf-8-sig") as fh:
+        writer = csv.DictWriter(fh, fieldnames=SUGGESTION_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+    with_tags = sum(1 for r in rows if r["suggested_tags"])
+    with_leader = sum(1 for r in rows if r["suggested_leader"])
+    click.echo(f"Wrote {len(rows)} rows to {out_path}: {with_tags} with tag suggestions, {with_leader} with a suggested leader.")
+
+
+@devotionals_cli.command("apply-suggestions")
+@click.argument("csv_path", type=click.Path(exists=True, dir_okay=False))
+@click.option("--dry-run", is_flag=True, help="Show what would change without saving.")
+def apply_suggestions(csv_path, dry_run):
+    """Apply a reviewed suggestions CSV: adds tags and fills in missing leaders.
+
+    Existing tags are never removed and recorded leaders are never replaced.
+    """
+    existing_tags = set(db.session.scalars(db.select(Tag.slug)))
+    tags_added = leaders_set = 0
+    new_tag_names, missing = set(), []
+    with open(csv_path, newline="", encoding="utf-8-sig") as fh:
+        for row in csv.DictReader(fh):
+            d = db.session.scalars(db.select(Devotional).where(Devotional.slug == row["slug"])).first()
+            if d is None:
+                missing.append(row["slug"])
+                continue
+            for name in filter(None, (n.strip() for n in row.get("suggested_tags", "").split(";"))):
+                tag = Tag.get_or_create(name)
+                if tag.slug not in existing_tags:
+                    new_tag_names.add(tag.name)
+                    existing_tags.add(tag.slug)
+                if tag not in d.tags:
+                    d.tags.append(tag)
+                    tags_added += 1
+            leader = (row.get("suggested_leader") or "").strip()
+            if leader and not d.leader:
+                d.leader = leader[:100]
+                leaders_set += 1
+    if dry_run:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    prefix = "Would add" if dry_run else "Added"
+    click.echo(f"{prefix} {tags_added} tags and {leaders_set} leaders.")
+    if new_tag_names:
+        click.echo(f"New tags: {', '.join(sorted(new_tag_names))}")
+    if missing:
+        click.echo(f"Skipped unknown slugs: {', '.join(missing)}", err=True)
 
 
 @devotionals_cli.command("tag")

@@ -46,6 +46,23 @@ dump (tags and other new-site fields are kept).
 
 Tagging will move to the admin pages; the command is there until then.
 
+### Suggesting tags and leaders for the archive
+
+Keyword rules (in `rh/tagging.py`) suggest topic tags for each devotional and,
+where the leader wasn't recorded, guess it from phrases like "For Tony's
+devotional tonight". Suggestions go to a spreadsheet for review first:
+
+```bash
+.venv/bin/flask devotionals suggest-tags ../data/tag-suggestions.csv
+# review in a spreadsheet: edit suggested_tags (separated by ";") and suggested_leader
+.venv/bin/flask devotionals apply-suggestions ../data/tag-suggestions.csv --dry-run
+.venv/bin/flask devotionals apply-suggestions ../data/tag-suggestions.csv
+```
+
+Applying only adds: existing tags are never removed and recorded leaders are
+never replaced. Slugs are stable across re-imports, so a reviewed file can be
+applied to production after the cutover import.
+
 ## Public features
 
 - `/devotionals`: search (every word must match; `"quoted phrases"` stay
