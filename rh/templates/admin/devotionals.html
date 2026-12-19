@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}Devotionals{% endblock %}
+
+{% block admin_content %}
+<div class="page-heading">
+  <h1>Devotionals</h1>
+  <a class="button" href="{{ url_for('admin.new_devotional') }}">+ New devotional</a>
+</div>
+
+<form class="search-form compact" method="get" role="search">
+  <div class="search-row">
+    <label class="visually-hidden" for="q">Search</label>
+    <input type="search" id="q" name="q" value="{{ search.q }}" placeholder="Search titles, descriptions, leaders, tags">
+    <select name="missing" aria-label="Show only">
+      <option value="">All</option>
+      <option value="tags" {% if missing == 'tags' %}selected{% endif %}>Without tags</option>
+      <option value="leader" {% if missing == 'leader' %}selected{% endif %}>Without a leader</option>
+      <option value="drafts" {% if missing == 'drafts' %}selected{% endif %}>Drafts only</option>
+    </select>
+    <button class="button" type="submit">Filter</button>
+  </div>
+</form>
+
+<p class="result-summary">{{ page.total }} devotional{{ '' if page.total == 1 else 's' }}</p>
+
+<table class="admin-table">
+  <thead><tr><th>Date</th><th>Title</th><th>Leader</th><th>Tags</th><th></th></tr></thead>
+  <tbody>
+  {% for d in page.items %}
+    <tr>
+      <td class="nowrap">{{ d.date.isoformat() }}</td>
+      <td>
+        <a href="{{ url_for('admin.edit_devotional', devotional_id=d.id) }}">{{ d.title }}</a>
+        {% if not d.is_published %}<span class="badge">Draft</span>{% endif %}
+      </td>
+      <td>{{ d.leader or '—' }}</td>
+      <td class="muted">{{ d.tags|map(attribute='name')|join(', ') or '—' }}</td>
+      <td class="actions">
+        {% if d.is_published %}<a href="{{ url_for('public.devotional', slug=d.slug) }}" target="_blank" rel="noopener">View</a>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="placeholder">Nothing matches.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if page.pages > 1 %}
+{% set args = dict(search.url_args(), missing=missing) if missing else search.url_args() %}
+<nav class="pagination" aria-label="Pages">
+  {% if page.has_prev %}<a href="{{ url_for('admin.devotionals', page=page.prev_num, **args) }}">&larr; Newer</a>{% endif %}
+  <span aria-current="page">Page {{ page.page }} of {{ page.pages }}</span>
+  {% if page.has_next %}<a href="{{ url_for('admin.devotionals', page=page.next_num, **args) }}">Older &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

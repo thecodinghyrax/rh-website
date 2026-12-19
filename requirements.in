@@ -1,0 +1,13 @@
+# Direct dependencies. Regenerate the pinned requirements.txt with:
+#   uv pip compile --python-version 3.10 requirements.in -o requirements.txt
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+python-dotenv
+PyMySQL
+Flask-Login
+Flask-WTF
+requests
+azure-storage-blob
+nh3
+Pillow

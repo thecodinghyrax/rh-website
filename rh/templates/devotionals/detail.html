@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_band, devotional_meta, tag_list, audio_player %}
+
+{% block title %}{{ devotional.title }} · Renewed Hope{% endblock %}
+{% block description %}{{ devotional.description|truncate(155) if devotional.description else 'A Renewed Hope devotional recording.' }}{% endblock %}
+
+{% block hero %}
+{% call page_band(devotional.title, 'Devotional') %}
+{{ devotional_meta(devotional, long_date=True) }}
+{% endcall %}
+{% endblock %}
+
+{% block content %}
+<article class="devotional-detail">
+  {{ audio_player(devotional, preload='metadata') }}
+  {% if devotional.description %}<p class="description">{{ devotional.description }}</p>{% endif %}
+  {{ tag_list(devotional.tags) }}
+  <p class="cta-row"><a class="button secondary" href="{{ url_for('public.devotionals') }}">&larr; All devotionals</a></p>
+</article>
+{% endblock %}

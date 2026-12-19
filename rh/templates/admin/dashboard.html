@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="page-heading">
+  <h1>Welcome, {{ current_user.name }}</h1>
+  <a class="button" href="{{ url_for('admin.new_devotional') }}">+ New devotional</a>
+</div>
+
+<div class="stats">
+  <div class="card stat"><strong>{{ counts.devotionals }}</strong> devotionals</div>
+  <a class="card stat" href="{{ url_for('admin.devotionals', missing='tags') }}"><strong>{{ counts.untagged }}</strong> without tags</a>
+  <a class="card stat" href="{{ url_for('admin.devotionals', missing='leader') }}"><strong>{{ counts.no_leader }}</strong> without a leader</a>
+</div>
+
+<h2>Recent devotionals</h2>
+<table class="admin-table">
+  <thead><tr><th>Date</th><th>Title</th><th>Leader</th><th></th></tr></thead>
+  <tbody>
+  {% for d in recent %}
+    <tr>
+      <td>{{ d.date.strftime('%b %-d, %Y') }}</td>
+      <td>{{ d.title }}{% if not d.is_published %} <span class="badge">Draft</span>{% endif %}</td>
+      <td>{{ d.leader or '—' }}</td>
+      <td class="actions"><a href="{{ url_for('admin.edit_devotional', devotional_id=d.id) }}">Edit</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="placeholder">No devotionals yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Showing on the home page now</h2>
+{% if announcements %}
+<ul class="plain-list">
+  {% for a in announcements %}<li><a href="{{ url_for('admin.edit_announcement', announcement_id=a.id) }}">{{ a.title }}</a></li>{% endfor %}
+</ul>
+{% else %}
+<p class="placeholder">No announcements are showing.</p>
+{% endif %}
+<p><a href="{{ url_for('admin.announcements') }}">Manage announcements &rarr;</a></p>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% macro guild_panel(g, progress, compact=False) %}
+<article class="card guild-panel faction-{{ g.faction_key }}">
+  {% if g.image %}
+  <img class="guild-image" src="{{ g.image.thumb_url }}" alt="{{ g.image.caption }}" loading="lazy">
+  {% endif %}
+  <header>
+    <p class="guild-game">{{ g.game }} · {{ g.faction }}{% if g.ruleset %} · {{ g.ruleset }}{% endif %}</p>
+    <h3 class="guild-name">{{ g.name }}</h3>
+    {% if g.realm or g.gm %}<p class="meta">{{ g.realm }}{% if g.realm and g.region %} ({{ g.region }}){% endif %}{% if g.realm and g.gm %} · {% endif %}{% if g.gm %}GM {{ g.gm }}{% endif %}</p>{% endif %}
+  </header>
+  {% if g.tagline %}<p class="guild-tagline">{{ g.tagline }}</p>{% endif %}
+  {% if g.recruiting %}<p class="recruiting"><span class="badge good">Recruiting</span> {{ g.recruiting }}</p>{% endif %}
+
+  {% if not compact %}
+    {% if g.description %}<div class="rich">{{ g.description|safe }}</div>{% endif %}
+
+    {% for team in g.raid_teams %}
+    <section class="raid-team">
+      <h4>{{ team.name }}</h4>
+      <dl>
+        {% if team.focus %}<dt>Focus</dt><dd>{{ team.focus }}</dd>{% endif %}
+        {% if team.schedule %}<dt>When</dt><dd>{{ team.schedule }}</dd>{% endif %}
+        {% if team.recruiting %}<dt>Looking for</dt><dd>{{ team.recruiting }}</dd>{% endif %}
+      </dl>
+    </section>
+    {% endfor %}
+  {% endif %}
+
+  {% if progress and progress.tiers %}
+  <section class="progress" aria-label="Raid progress from Raider.IO">
+    {% for tier in progress.tiers[:1 if compact else 2] %}
+    <div class="tier">
+      <div class="tier-head"><span>{{ tier.name }}</span><strong>{{ tier.killed }}/{{ tier.total }} {{ tier.difficulty }}</strong></div>
+      <div class="bar" role="img" aria-label="{{ tier.killed }} of {{ tier.total }} bosses on {{ tier.difficulty }}">
+        <span style="width: {{ (100 * tier.killed / tier.total)|round|int if tier.total else 0 }}%"></span>
+      </div>
+      {% if tier.realm_rank %}<p class="hint">#{{ tier.realm_rank }} on the realm</p>{% endif %}
+    </div>
+    {% endfor %}
+    {% if progress.profile_url and (compact or not g.has_raiderio_link) %}<p class="hint"><a class="ext" href="{{ progress.profile_url }}" target="_blank" rel="noopener">More on Raider.IO</a></p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if g.links and not compact %}
+  <p class="guild-links">
+    {% for link in g.links %}<a class="button secondary small ext" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{% endfor %}
+  </p>
+  {% endif %}
+</article>
+{% endmacro %}

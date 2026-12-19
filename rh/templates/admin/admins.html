@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import field, post_button %}
+{% block admin_title %}Admins{% endblock %}
+
+{% block admin_content %}
+<h1>Admins</h1>
+<p class="hint">These Discord accounts can log in here. Every admin can edit everything; owners can also manage this list.</p>
+
+<table class="admin-table">
+  <thead><tr><th>Name</th><th>Discord ID</th><th>Role</th><th>Last login</th><th></th></tr></thead>
+  <tbody>
+  {% for a in admins %}
+    <tr class="{% if not a.is_active %}inactive{% endif %}">
+      <td>{{ a.name }}{% if a.id == current_user.id %} <span class="muted">(you)</span>{% endif %}</td>
+      <td class="muted"><code>{{ a.discord_id }}</code></td>
+      <td>{{ 'Owner' if a.is_owner else 'Admin' }}{% if not a.is_active %} <span class="badge">Deactivated</span>{% endif %}</td>
+      <td class="muted">{{ a.last_login_at.strftime('%b %-d, %Y') if a.last_login_at else 'Never' }}</td>
+      <td class="actions">
+        {% if current_user.is_owner and a.id != current_user.id %}
+          {{ post_button(url_for('admin.toggle_admin', admin_id=a.id), 'Reactivate' if not a.is_active else 'Deactivate') }}
+          {{ post_button(url_for('admin.delete_admin', admin_id=a.id), 'Remove', confirm='Remove ' ~ a.name ~ ' as an admin?') }}
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if current_user.is_owner %}
+<h2>Add an admin</h2>
+<form class="admin-form narrow-form" method="post" novalidate>
+  {{ form.csrf_token }}
+  {{ field(form.discord_id, attrs={'inputmode': 'numeric', 'placeholder': '123456789012345678'}) }}
+  {{ field(form.name) }}
+  {{ field(form.is_owner) }}
+  <div class="form-actions"><button type="submit" class="button">Add admin</button></div>
+</form>
+<p class="hint">Easiest way to get someone's ID: have them try logging in. The “not an admin” page shows their Discord ID.</p>
+{% endif %}
+{% endblock %}

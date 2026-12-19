@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{% block admin_title %}Admin{% endblock %} · Renewed Hope admin{% endblock %}
+
+{% block content %}
+<div class="admin-bar">
+  <nav class="admin-nav" aria-label="Admin">
+    {% set endpoint = request.endpoint or '' %}
+    <a href="{{ url_for('admin.dashboard') }}" {% if endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+    <a href="{{ url_for('admin.devotionals') }}" {% if 'devotional' in endpoint %}aria-current="page"{% endif %}>Devotionals</a>
+    <a href="{{ url_for('admin.announcements') }}" {% if 'announcement' in endpoint %}aria-current="page"{% endif %}>Announcements</a>
+    <a href="{{ url_for('admin.guilds') }}" {% if 'guild' in endpoint or 'team' in endpoint or 'link' in endpoint or 'raiderio' in endpoint %}aria-current="page"{% endif %}>Guilds</a>
+    <a href="{{ url_for('admin.pages') }}" {% if 'page' in endpoint %}aria-current="page"{% endif %}>Page text</a>
+    <a href="{{ url_for('admin.gallery') }}" {% if 'gallery' in endpoint or 'image' in endpoint %}aria-current="page"{% endif %}>Gallery</a>
+    <a href="{{ url_for('admin.settings') }}" {% if endpoint == 'admin.settings' %}aria-current="page"{% endif %}>Settings</a>
+    <a href="{{ url_for('admin.admins') }}" {% if 'admin' in endpoint.split('.')[-1] %}aria-current="page"{% endif %}>Admins</a>
+  </nav>
+  <div class="admin-user">
+    {% if current_user.avatar_url %}<img src="{{ current_user.avatar_url }}" alt="" width="28" height="28">{% endif %}
+    <span>{{ current_user.name }}</span>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="link-button">Log out</button>
+    </form>
+  </div>
+</div>
+{% block admin_content %}{% endblock %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Ask before destructive actions (forms marked data-confirm).
+  document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    });
+  });
+</script>
+{% block admin_scripts %}{% endblock %}
+{% endblock %}

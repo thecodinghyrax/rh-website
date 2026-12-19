@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}Page text{% endblock %}
+
+{% block admin_content %}
+<h1>Page text</h1>
+<p class="hint">The written parts of the site. Click one to edit it in the visual editor.</p>
+<table class="admin-table">
+  <thead><tr><th>Section</th><th>Where it appears</th></tr></thead>
+  <tbody>
+  {% for b in blocks %}
+    <tr><td><a href="{{ url_for('admin.edit_page', key=b.key) }}">{{ b.label }}</a></td><td class="muted">{{ b.where }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import devotional_card, page_band %}
+
+{% block title %}{% if search.active %}Search devotionals{% else %}Devotionals{% endif %} · Renewed Hope{% endblock %}
+{% block description %}Recordings of the Renewed Hope weekly devotional, every Monday at 8:30 PM Central on Discord.{% endblock %}
+
+{% block hero %}
+{% call page_band('Devotionals', devotional_time) %}
+<div class="band-row">
+  <p class="lead">We meet in Discord for a short message and prayer time. Everyone is welcome. Missed one? Listen here.</p>
+  <a class="button outline" href="{{ url_for('public.podcast_feed') }}" title="Copy this link into your podcast app">Podcast feed</a>
+</div>
+{% endcall %}
+{% endblock %}
+
+{% block content %}
+
+<form class="search-form" method="get" action="{{ url_for('public.devotionals') }}" role="search">
+  <div class="search-row">
+    <label class="visually-hidden" for="q">Search devotionals</label>
+    <input type="search" id="q" name="q" value="{{ search.q }}" placeholder='Search, e.g. grace or "draw near"' maxlength="200">
+    <button class="button" type="submit">Search</button>
+  </div>
+  <div class="filter-row">
+    {% if options.tags %}
+    <label>Topic
+      <select name="tag">
+        <option value="">Any topic</option>
+        {% for slug, name, count in options.tags %}
+        <option value="{{ slug }}" {% if slug == search.tag %}selected{% endif %}>{{ name }} ({{ count }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <label>Leader
+      <select name="leader">
+        <option value="">Anyone</option>
+        {% for name, count in options.leaders %}
+        <option value="{{ name }}" {% if name == search.leader %}selected{% endif %}>{{ name }} ({{ count }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Year
+      <select name="year">
+        <option value="">Any year</option>
+        {% for y in options.years %}
+        <option value="{{ y }}" {% if y == search.year %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if search.active %}<a class="clear-link" href="{{ url_for('public.devotionals') }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+{% if search.active %}
+<p class="result-summary" role="status">
+  {{ page.total }} devotional{{ '' if page.total == 1 else 's' }} found{% if search.terms %} for
+  {% for t in search.terms %}<strong>{{ t }}</strong>{% if not loop.last %} + {% endif %}{% endfor %}{% endif %}.
+</p>
+{% endif %}
+
+{% if page.items %}
+  <div class="stack">
+    {% for d in page.items %}{{ devotional_card(d, heading_level=2, terms=search.terms) }}{% endfor %}
+  </div>
+
+  {% if page.pages > 1 %}
+  {% set args = search.url_args() %}
+  <nav class="pagination" aria-label="Devotional pages">
+    {% if page.has_prev %}<a href="{{ url_for('public.devotionals', page=page.prev_num, **args) }}" rel="prev">&larr; Newer</a>{% endif %}
+    {% for n in page.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if n is none %}<span class="gap">…</span>
+      {% elif n == page.page %}<span aria-current="page">{{ n }}</span>
+      {% else %}<a href="{{ url_for('public.devotionals', page=n, **args) }}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<a href="{{ url_for('public.devotionals', page=page.next_num, **args) }}" rel="next">Older &rarr;</a>{% endif %}
+  </nav>
+  {% endif %}
+{% elif search.active %}
+  <p class="placeholder">Nothing matched. Try fewer words, or <a href="{{ url_for('public.devotionals') }}">browse them all</a>.</p>
+{% else %}
+  <p class="placeholder">No devotionals yet.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Apply a filter as soon as it's picked; the Search button still works without JavaScript.
+  document.querySelectorAll(".search-form select").forEach(function (select) {
+    select.addEventListener("change", function () { select.form.submit(); });
+  });
+</script>
+{% endblock %}

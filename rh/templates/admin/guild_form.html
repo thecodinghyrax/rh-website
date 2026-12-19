@@ -1,0 +1,88 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import field, post_button %}
+{% from "admin/_editor.html" import editor, editor_assets %}
+{% block admin_title %}{{ guild.name if guild else 'New guild' }}{% endblock %}
+
+{% block admin_content %}
+<p><a href="{{ url_for('admin.guilds') }}">&larr; All guilds</a></p>
+<h1>{{ guild.name if guild else 'New guild' }}</h1>
+
+<form class="admin-form" method="post" novalidate>
+  {{ form.csrf_token }}
+  <div class="form-grid">
+    {{ field(form.name) }}
+    {{ field(form.gm) }}
+    {{ field(form.game) }}
+    {{ field(form.faction) }}
+    {{ field(form.realm) }}
+    {{ field(form.region) }}
+    {{ field(form.ruleset) }}
+    {{ field(form.image_id) }}
+  </div>
+  {{ field(form.tagline) }}
+  {{ field(form.recruiting) }}
+  {{ editor(form.description, '12rem') }}
+
+  <fieldset class="audio-box">
+    <legend>Raider.IO progress</legend>
+    <div class="form-grid">
+      {{ field(form.raiderio_realm) }}
+      {{ field(form.raiderio_name) }}
+    </div>
+    {% if progress and progress.tiers %}
+      <p class="hint">Currently showing:
+        {% for t in progress.tiers %}{{ t.name }} {{ t.killed }}/{{ t.total }} {{ t.difficulty }}{% if not loop.last %}; {% endif %}{% endfor %}
+      </p>
+    {% elif guild and guild.raiderio_realm %}
+      <p class="hint">No progress loaded yet. It loads when the guild is next viewed, or use “Refresh now”.</p>
+    {% endif %}
+  </fieldset>
+
+  {{ field(form.is_active) }}
+  <div class="form-actions">
+    <button type="submit" class="button">{{ 'Save guild' if guild else 'Add guild' }}</button>
+    <a href="{{ url_for('admin.guilds') }}">Cancel</a>
+  </div>
+</form>
+
+{% if guild %}
+{% if guild.raiderio_realm %}
+<p>{{ post_button(url_for('admin.refresh_raiderio', guild_id=guild.id), 'Refresh Raider.IO now') }}</p>
+{% endif %}
+
+<h2>Raid teams</h2>
+<table class="admin-table">
+  <tbody>
+  {% for t in guild.raid_teams %}
+    <tr>
+      <td><a href="{{ url_for('admin.edit_team', team_id=t.id) }}">{{ t.name }}</a></td>
+      <td class="muted">{{ t.focus }}</td>
+      <td class="muted">{{ t.schedule }}</td>
+      <td class="actions">{{ post_button(url_for('admin.delete_team', team_id=t.id), 'Remove', confirm='Remove ' ~ t.name ~ '?') }}</td>
+    </tr>
+  {% else %}
+    <tr><td class="placeholder">No raid teams. That's fine for a casual guild.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p><a href="{{ url_for('admin.edit_team', guild_id=guild.id) }}">+ Add raid team</a></p>
+
+<h2>Links</h2>
+<table class="admin-table">
+  <tbody>
+  {% for l in guild.links %}
+    <tr>
+      <td><a href="{{ url_for('admin.edit_link', link_id=l.id) }}">{{ l.label }}</a></td>
+      <td class="muted truncate"><a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.url }}</a></td>
+      <td class="actions">{{ post_button(url_for('admin.delete_link', link_id=l.id), 'Remove', confirm='Remove the ' ~ l.label ~ ' link?') }}</td>
+    </tr>
+  {% else %}
+    <tr><td class="placeholder">No links yet (e.g. Warcraft Logs, Armory).</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p><a href="{{ url_for('admin.edit_link', guild_id=guild.id) }}">+ Add link</a></p>
+{% endif %}
+{% endblock %}
+
+{% block admin_scripts %}{{ editor_assets() }}{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_band %}
+{% block title %}{{ title }} · Renewed Hope{% endblock %}
+
+{% block hero %}{{ page_band(title, 'Renewed Hope') }}{% endblock %}
+
+{% block content %}
+<div class="prose-layout">
+  <article class="rich prose">{{ html|safe }}</article>
+  <aside class="card side-card">
+    <h2>Come play with us</h2>
+    <p>No application needed. Hop in Discord, say hello, and we'll help you find your guild.</p>
+    {% if discord_invite_url %}<a class="button" href="{{ discord_invite_url }}" target="_blank" rel="noopener">Join our Discord</a>{% endif %}
+    <a class="button {% if discord_invite_url %}secondary{% endif %}" href="{{ url_for('public.join') }}">How to join</a>
+    <a class="button secondary" href="{{ url_for('public.guilds') }}">Our guilds</a>
+  </aside>
+</div>
+{% endblock %}

@@ -1,125 +1,25 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-
-# C extensions
-*.so
-
-# Distribution / packaging
-.Python
-flask_env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# PyInstaller
-#  Usually these files are written by a python script from a template
-#  before PyInstaller builds the exe, so as to inject date/other infos into it.
-*.manifest
-*.spec
-
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
-
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-.hypothesis/
 .pytest_cache/
+.coverage
+htmlcov/
 
-# Translations
-*.mo
-*.pot
-
-# Django stuff:
-*.log
-local_settings.py
-db.sqlite3
-
-# Flask stuff:
-instance/
-.webassets-cache
-*.db
-
-# Scrapy stuff:
-.scrapy
-
-# Sphinx documentation
-docs/_build/
-
-# PyBuilder
-target/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# pyenv
-.python-version
-
-# celery beat schedule file
-celerybeat-schedule
-
-# SageMath parsed files
-*.sage.py
-
-# Environments
-.env
-.venv
-env/
+# Virtual environments
+.venv/
 venv/
-ENV/
-env.bak/
-venv.bak/
-rh-env/
-rh-env\
-rh-env2/
-rh-env2\
-rh-psenv/
-rh-psenv\
-rhenv/
-rhenv\
 
-# Spyder project settings
-.spyderproject
-.spyproject
+# Local configuration and secrets
+.env
+instance/
 
-# Rope project settings
-.ropeproject
+# Database dumps hold member data: never commit them
+*.sql
+*.sql.gz
+data/
 
-# mkdocs documentation
-/site
-
-# mypy
-.mypy_cache/
-
-# VSCode
+# Editors and OS
 .vscode/
-
-# my Bash
-.bash_profile
-.bash_profile
-web-dev starting scripts.txt
-
-notes.txt
+.idea/
+*.swp
+.DS_Store

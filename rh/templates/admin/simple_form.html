@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import field %}
+{% block admin_title %}{{ heading }}{% endblock %}
+
+{% block admin_content %}
+<p><a href="{{ url_for('admin.edit_guild', guild_id=guild.id) }}">&larr; Back to {{ guild.name }}</a></p>
+<h1>{{ heading }}</h1>
+<form class="admin-form narrow-form" method="post" novalidate>
+  {{ form.csrf_token }}
+  {% for f in form if f.name != 'csrf_token' %}{{ field(f) }}{% endfor %}
+  <div class="form-actions">
+    <button type="submit" class="button">Save</button>
+    <a href="{{ url_for('admin.edit_guild', guild_id=guild.id) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

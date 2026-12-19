@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% from "admin/_forms.html" import field %}
+{% block admin_title %}{{ 'Edit announcement' if announcement else 'New announcement' }}{% endblock %}
+
+{% block admin_content %}
+<p><a href="{{ url_for('admin.announcements') }}">&larr; All announcements</a></p>
+<h1>{{ 'Edit announcement' if announcement else 'New announcement' }}</h1>
+
+<form class="admin-form" method="post" novalidate>
+  {{ form.csrf_token }}
+  {{ field(form.title) }}
+  {{ field(form.body, attrs={'rows': 4}) }}
+  <div class="form-grid">
+    {{ field(form.link_url, attrs={'placeholder': 'https://discord.gg/…'}) }}
+    {{ field(form.link_label, attrs={'placeholder': 'Learn more'}) }}
+    {{ field(form.starts_on) }}
+    {{ field(form.ends_on) }}
+  </div>
+  {{ field(form.is_published) }}
+  <div class="form-actions">
+    <button type="submit" class="button">{{ 'Save changes' if announcement else 'Add announcement' }}</button>
+    <a href="{{ url_for('admin.announcements') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
