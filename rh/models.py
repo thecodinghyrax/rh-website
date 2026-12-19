@@ -1,0 +1,102 @@
+from datetime import date, datetime, timezone
+
+from sqlalchemy import or_
+
+from .extensions import db
+
+# Ignored by SQLite. On MySQL it keeps tables utf8mb4 even when the database
+# default is latin1, which is what the old site's tables were.
+MYSQL_TABLE_ARGS = {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_unicode_ci"}
+
+
+def utcnow():
+    """Naive UTC timestamp. Times are stored in UTC and shown in local time."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+class TimestampMixin:
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+devotional_tags = db.Table(
+    "devotional_tags",
+    db.Column("devotional_id", db.ForeignKey("devotional.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("tag_id", db.ForeignKey("tag.id", ondelete="CASCADE"), primary_key=True),
+    **MYSQL_TABLE_ARGS,
+)
+
+
+class Tag(db.Model):
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), nullable=False, unique=True)
+    slug = db.Column(db.String(60), nullable=False, unique=True)
+
+    def __repr__(self):
+        return f"<Tag {self.slug}>"
+
+
+class Devotional(TimestampMixin, db.Model):
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    id = db.Column(db.Integer, primary_key=True)
+    # Used in the URL: /devotionals/2026-12-14
+    slug = db.Column(db.String(80), nullable=False, unique=True)
+    title = db.Column(db.String(200), nullable=False)
+    date = db.Column(db.Date, nullable=False, index=True)
+    description = db.Column(db.Text, nullable=False, default="")
+    audio_url = db.Column(db.String(1000), nullable=False)
+    # None when the old site only recorded the placeholder "Devo lead".
+    leader = db.Column(db.String(100))
+    scripture = db.Column(db.String(200))
+    is_published = db.Column(db.Boolean, nullable=False, default=True)
+
+    tags = db.relationship(
+        Tag,
+        secondary=devotional_tags,
+        order_by=Tag.name,
+        backref=db.backref("devotionals", lazy="dynamic"),
+    )
+
+    @classmethod
+    def published(cls):
+        return db.select(cls).where(cls.is_published.is_(True))
+
+    @classmethod
+    def newest_first(cls):
+        return cls.published().order_by(cls.date.desc(), cls.id.desc())
+
+    def __repr__(self):
+        return f"<Devotional {self.slug}>"
+
+
+class Announcement(TimestampMixin, db.Model):
+    __table_args__ = MYSQL_TABLE_ARGS
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    body = db.Column(db.Text, nullable=False, default="")
+    link_url = db.Column(db.String(1000))
+    link_label = db.Column(db.String(100))
+    # Lower numbers show first.
+    sort_order = db.Column(db.Integer, nullable=False, default=0)
+    is_published = db.Column(db.Boolean, nullable=False, default=True)
+    # Optional window: shown from starts_on through ends_on (inclusive).
+    starts_on = db.Column(db.Date)
+    ends_on = db.Column(db.Date)
+
+    @classmethod
+    def active(cls, today=None):
+        today = today or date.today()
+        return (
+            db.select(cls)
+            .where(cls.is_published.is_(True))
+            .where(or_(cls.starts_on.is_(None), cls.starts_on <= today))
+            .where(or_(cls.ends_on.is_(None), cls.ends_on >= today))
+            .order_by(cls.sort_order, cls.id.desc())
+        )
+
+    def __repr__(self):
+        return f"<Announcement {self.title!r}>"

@@ -1,0 +1,84 @@
+/* Phase 1 placeholder styling: readable and responsive. The real design comes later. */
+
+:root {
+  --bg: #12141a;
+  --surface: #1c1f27;
+  --surface-2: #252935;
+  --text: #e8e6e1;
+  --muted: #a7a39a;
+  --accent: #e0b25a;
+  --accent-strong: #f2c97a;
+  --border: #303544;
+  --radius: 10px;
+  --max: 64rem;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5em; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+h2 { font-size: 1.5rem; margin-top: 2rem; }
+
+.container { width: min(100% - 2rem, var(--max)); margin-inline: auto; }
+
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 1rem; top: 1rem; background: var(--surface); padding: 0.5rem 1rem; z-index: 10; }
+
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.15rem; }
+nav a { color: var(--muted); text-decoration: none; padding: 0.4rem 0.7rem; border-radius: 6px; }
+nav a:hover, nav a[aria-current="page"] { color: var(--text); background: var(--surface-2); }
+
+main { flex: 1; padding-block: 2rem 3rem; }
+
+.site-footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 0.875rem; }
+
+.hero { text-align: center; padding-block: 1.5rem 1rem; }
+.lead { color: var(--muted); font-size: 1.15rem; max-width: 40rem; margin-inline: auto; }
+main > .lead { margin-inline: 0; }
+
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.stack { display: grid; gap: 1rem; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.card-title { font-size: 1.15rem; margin: 0 0 0.25rem; }
+.card-title a { color: var(--text); text-decoration: none; }
+.card-title a:hover { color: var(--accent-strong); }
+.card p:last-child { margin-bottom: 0; }
+
+.meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.75rem; }
+.description { white-space: pre-line; }
+audio { width: 100%; margin-top: 0.5rem; }
+
+.button { display: inline-block; background: var(--accent); color: #1a1407; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; }
+.button:hover { background: var(--accent-strong); color: #1a1407; }
+
+.placeholder { color: var(--muted); font-style: italic; }
+
+.pagination { display: flex; flex-wrap: wrap; gap: 0.25rem; justify-content: center; margin-top: 2rem; }
+.pagination a, .pagination span { padding: 0.35rem 0.7rem; border-radius: 6px; text-decoration: none; }
+.pagination a:hover { background: var(--surface-2); }
+.pagination [aria-current="page"] { background: var(--accent); color: #1a1407; font-weight: 700; }
+.pagination .gap { color: var(--muted); }
+
+.devotional-detail { max-width: 44rem; }
+.tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tags li { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.7rem; font-size: 0.85rem; }

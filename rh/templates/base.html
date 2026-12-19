@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Renewed Hope{% endblock %}</title>
+  <meta name="description" content="{% block description %}Renewed Hope: a Christian World of Warcraft community, playing together in Retail and WoW Forever.{% endblock %}">
+  <meta property="og:image" content="{{ url_for('static', filename='img/logo.jpg', _external=True) }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('public.home') }}">
+        <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="" width="38" height="40">
+        <span>Renewed Hope</span>
+      </a>
+      <nav aria-label="Main">
+        {% set endpoint = request.endpoint or '' %}
+        <a href="{{ url_for('public.home') }}" {% if endpoint == 'public.home' %}aria-current="page"{% endif %}>Home</a>
+        <a href="{{ url_for('public.devotionals') }}" {% if endpoint.startswith('public.devotional') %}aria-current="page"{% endif %}>Devotionals</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; {{ current_year }} Renewed Hope. World of Warcraft is a trademark of Blizzard Entertainment.</p>
+    </div>
+  </footer>
+</body>
+</html>
