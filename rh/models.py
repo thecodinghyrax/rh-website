@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime, timezone
 
 from sqlalchemy import or_
@@ -27,12 +28,30 @@ devotional_tags = db.Table(
 )
 
 
+def slugify(text):
+    """'Faith & Hope!' -> 'faith-hope'"""
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
 class Tag(db.Model):
     __table_args__ = MYSQL_TABLE_ARGS
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), nullable=False, unique=True)
     slug = db.Column(db.String(60), nullable=False, unique=True)
+
+    @classmethod
+    def get_or_create(cls, name):
+        """Find a tag by name (ignoring case and punctuation) or add a new one."""
+        name = " ".join(name.split())[:50]
+        slug = slugify(name)
+        if not slug:
+            raise ValueError(f"{name!r} is not a usable tag name")
+        tag = db.session.scalars(db.select(cls).where(cls.slug == slug)).first()
+        if tag is None:
+            tag = cls(name=name, slug=slug)
+            db.session.add(tag)
+        return tag
 
     def __repr__(self):
         return f"<Tag {self.slug}>"
@@ -48,6 +67,9 @@ class Devotional(TimestampMixin, db.Model):
     date = db.Column(db.Date, nullable=False, index=True)
     description = db.Column(db.Text, nullable=False, default="")
     audio_url = db.Column(db.String(1000), nullable=False)
+    # File size, required by podcast feeds. Filled on upload or by
+    # `flask devotionals fill-audio-sizes` for imported recordings.
+    audio_bytes = db.Column(db.Integer)
     # None when the old site only recorded the placeholder "Devo lead".
     leader = db.Column(db.String(100))
     scripture = db.Column(db.String(200))
@@ -67,6 +89,10 @@ class Devotional(TimestampMixin, db.Model):
     @classmethod
     def newest_first(cls):
         return cls.published().order_by(cls.date.desc(), cls.id.desc())
+
+    @property
+    def is_mp3(self):
+        return self.audio_url.lower().split("?")[0].endswith(".mp3")
 
     def __repr__(self):
         return f"<Devotional {self.slug}>"

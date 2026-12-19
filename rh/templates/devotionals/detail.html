@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import tag_list, audio_player %}
 
 {% block title %}{{ devotional.title }} · Renewed Hope{% endblock %}
 {% block description %}{{ devotional.description|truncate(155) if devotional.description else 'A Renewed Hope devotional recording.' }}{% endblock %}
@@ -9,17 +10,11 @@
   <h1>{{ devotional.title }}</h1>
   <p class="meta">
     <time datetime="{{ devotional.date.isoformat() }}">{{ devotional.date.strftime('%A, %B %-d, %Y') }}</time>
-    {% if devotional.leader %}<span aria-hidden="true">·</span> Led by {{ devotional.leader }}{% endif %}
+    {% if devotional.leader %}<span aria-hidden="true">·</span> Led by <a href="{{ url_for('public.devotionals', leader=devotional.leader) }}">{{ devotional.leader }}</a>{% endif %}
     {% if devotional.scripture %}<span aria-hidden="true">·</span> {{ devotional.scripture }}{% endif %}
   </p>
-  <audio controls preload="metadata" src="{{ devotional.audio_url }}">
-    <a href="{{ devotional.audio_url }}">Download the recording</a>
-  </audio>
+  {{ audio_player(devotional, preload='metadata') }}
   {% if devotional.description %}<p class="description">{{ devotional.description }}</p>{% endif %}
-  {% if devotional.tags %}
-  <ul class="tags" aria-label="Tags">
-    {% for tag in devotional.tags %}<li>{{ tag.name }}</li>{% endfor %}
-  </ul>
-  {% endif %}
+  {{ tag_list(devotional.tags) }}
 </article>
 {% endblock %}

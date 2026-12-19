@@ -5,6 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from flask import Flask, render_template
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import Config
 from .extensions import db, migrate
@@ -31,15 +32,20 @@ def create_app(config_class=Config):
         else:
             raise RuntimeError("SECRET_KEY is not set. Copy .env.example to .env and fill it in.")
 
+    if app.config.get("BEHIND_PROXY"):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     db.init_app(app)
     migrate.init_app(app, db)
 
     from . import models  # noqa: F401  (register models with Alembic)
     from .cli import register_cli
     from .public import bp as public_bp
+    from .search import highlight
 
     app.register_blueprint(public_bp)
     register_cli(app)
+    app.add_template_filter(highlight)
 
     @app.errorhandler(404)
     def not_found(error):

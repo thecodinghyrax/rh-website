@@ -36,6 +36,25 @@ It is safe to re-run: rows already imported are left alone, so edits made on
 the new site survive. `--update-existing` overwrites imported fields from the
 dump (tags and other new-site fields are kept).
 
+### Devotional commands
+
+```bash
+.venv/bin/flask devotionals fill-audio-sizes        # look up file sizes for the podcast feed
+.venv/bin/flask devotionals tag 2026-12-14 Christmas Hope
+.venv/bin/flask devotionals tag 2026-12-14 --remove Hope
+```
+
+Tagging will move to the admin pages; the command is there until then.
+
+## Public features
+
+- `/devotionals`: search (every word must match; `"quoted phrases"` stay
+  together) across titles, descriptions, leaders, scripture and tags, with
+  topic, leader and year filters
+- `/devotionals/<date>`: a shareable page for each devotional
+- `/devotionals/feed.xml`: podcast RSS feed for podcast apps
+- `/sitemap.xml` and `/robots.txt` for search engines
+
 ### Tests
 
 ```bash
@@ -63,7 +82,7 @@ First time:
 3. Databases tab: create a database (e.g. `rh_v2`), then in a MySQL console:
    `ALTER DATABASE \`USER$rh_v2\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
 4. Create `~/rh-site/.env` from `.env.example` with `SECRET_KEY` and `DATABASE_URL`.
-5. `flask db upgrade` then `flask import-legacy ~/db-backup.sql`
+5. `flask db upgrade`, `flask import-legacy ~/db-backup.sql`, then `flask devotionals fill-audio-sizes`
 6. Web tab: set source code to `~/rh-site`, virtualenv to the one above, static
    files URL `/static/` → `~/rh-site/rh/static`, and make the WSGI file:
 
@@ -90,7 +109,8 @@ rh/
   __init__.py        app factory
   config.py          settings from environment variables
   models.py          database tables
-  public.py          public pages
+  public.py          public pages, podcast feed, sitemap
+  search.py          devotional search and filters
   legacy_import.py   one-way import from the old site's dump
   cli.py             flask commands (import-legacy)
   templates/, static/

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+     xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+     xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    {%- set cfg = config %}
+    {%- set image = cfg.PODCAST_IMAGE_URL or url_for('static', filename='img/logo.jpg', _external=True) %}
+    <title>{{ cfg.PODCAST_TITLE }}</title>
+    <link>{{ url_for('public.devotionals', _external=True) }}</link>
+    <atom:link href="{{ url_for('public.podcast_feed', _external=True) }}" rel="self" type="application/rss+xml"/>
+    <description>{{ cfg.PODCAST_DESCRIPTION }}</description>
+    <language>en-us</language>
+    {%- if last_build %}
+    <lastBuildDate>{{ last_build }}</lastBuildDate>
+    {%- endif %}
+    <itunes:author>{{ cfg.PODCAST_AUTHOR }}</itunes:author>
+    <itunes:summary>{{ cfg.PODCAST_DESCRIPTION }}</itunes:summary>
+    <itunes:type>episodic</itunes:type>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:category text="Religion &amp; Spirituality">
+      <itunes:category text="Christianity"/>
+    </itunes:category>
+    <itunes:image href="{{ image }}"/>
+    <image>
+      <url>{{ image }}</url>
+      <title>{{ cfg.PODCAST_TITLE }}</title>
+      <link>{{ url_for('public.devotionals', _external=True) }}</link>
+    </image>
+    {%- if cfg.PODCAST_OWNER_EMAIL %}
+    <itunes:owner>
+      <itunes:name>{{ cfg.PODCAST_AUTHOR }}</itunes:name>
+      <itunes:email>{{ cfg.PODCAST_OWNER_EMAIL }}</itunes:email>
+    </itunes:owner>
+    {%- endif %}
+    {%- for d in episodes %}
+    <item>
+      <title>{{ d.title }}</title>
+      <link>{{ url_for('public.devotional', slug=d.slug, _external=True) }}</link>
+      <guid isPermaLink="false">renewedhope-devotional-{{ d.id }}</guid>
+      <pubDate>{{ pub_date(d.date) }}</pubDate>
+      <description>{{ d.description }}{% if d.leader %} (Led by {{ d.leader }}){% endif %}</description>
+      {%- if d.leader %}
+      <itunes:author>{{ d.leader }}</itunes:author>
+      {%- endif %}
+      <enclosure url="{{ d.audio_url }}" length="{{ d.audio_bytes or 0 }}" type="audio/mpeg"/>
+    </item>
+    {%- endfor %}
+  </channel>
+</rss>

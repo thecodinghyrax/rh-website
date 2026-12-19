@@ -1,15 +1,33 @@
-{% macro devotional_card(d, heading_level=3) %}
+{% macro devotional_card(d, heading_level=3, terms=[]) %}
 <article class="card devotional-card">
   <h{{ heading_level }} class="card-title">
-    <a href="{{ url_for('public.devotional', slug=d.slug) }}">{{ d.title }}</a>
+    <a href="{{ url_for('public.devotional', slug=d.slug) }}">{{ d.title|highlight(terms) }}</a>
   </h{{ heading_level }}>
   <p class="meta">
     <time datetime="{{ d.date.isoformat() }}">{{ d.date.strftime('%B %-d, %Y') }}</time>
-    {% if d.leader %}<span aria-hidden="true">·</span> Led by {{ d.leader }}{% endif %}
+    {% if d.leader %}<span aria-hidden="true">·</span> Led by <a href="{{ url_for('public.devotionals', leader=d.leader) }}">{{ d.leader|highlight(terms) }}</a>{% endif %}
+    {% if d.scripture %}<span aria-hidden="true">·</span> {{ d.scripture|highlight(terms) }}{% endif %}
   </p>
-  {% if d.description %}<p class="description">{{ d.description }}</p>{% endif %}
-  <audio controls preload="none" src="{{ d.audio_url }}">
-    <a href="{{ d.audio_url }}">Download the recording</a>
-  </audio>
+  {% if d.description %}<p class="description">{{ d.description|highlight(terms) }}</p>{% endif %}
+  {{ tag_list(d.tags) }}
+  {{ audio_player(d) }}
 </article>
+{% endmacro %}
+
+{% macro tag_list(tags) %}
+{% if tags %}
+<ul class="tags" aria-label="Tags">
+  {% for tag in tags %}<li><a href="{{ url_for('public.devotionals', tag=tag.slug) }}">{{ tag.name }}</a></li>{% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% macro audio_player(d, preload='none') %}
+{% if d.is_mp3 %}
+<audio controls preload="{{ preload }}" src="{{ d.audio_url }}">
+  <a href="{{ d.audio_url }}">Download the recording</a>
+</audio>
+{% else %}
+<p><a href="{{ d.audio_url }}" target="_blank" rel="noopener">Listen to this recording &rarr;</a></p>
+{% endif %}
 {% endmacro %}
