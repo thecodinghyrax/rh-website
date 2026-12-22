@@ -234,11 +234,12 @@ def guilds_cli():
 # Starting point from the GM's announcement; everything is editable in Admin -> Guilds.
 SEED_GUILDS = [
     {
-        "name": "Renewed Hope", "game": "Retail", "faction": "Alliance", "realm": "Alexstrasza/Terokkar",
+        "name": "Renewed Hope", "game": "Retail", "faction": "Alliance", "realm": "Alexstrasza/Terokkar", "gm": "Debi",
         "tagline": "Our main home: Heroic and Normal raids, Mythic+ and everything retail.",
         "recruiting": "Everyone welcome",
         "description": "<p>Our main focus and longtime home. Join us for raids, Mythic+, delves, housing in "
-                       "Hope Heights, and all the other cool retail things.</p>",
+                       "Hope Heights, and all the other cool retail things. We raid on Tuesday and Thursday "
+                       "evenings.</p>",
         "raiderio_realm": "alexstrasza",
         "teams": [
             {"name": "Progression raid", "focus": "Heroic", "schedule": "Tue & Thu, 7:30–10 PM Central"},
@@ -252,14 +253,16 @@ SEED_GUILDS = [
     },
     {
         "name": "Saved from the Wipe", "game": "WoW Forever", "faction": "Horde", "ruleset": "Normal", "gm": "Jason",
-        "tagline": "Raiding and endgame content in WoW Forever.",
-        "recruiting": "Raiders welcome",
-        "description": "<p>Our Horde guild in WoW Forever, focused on raiding and endgame content.</p>",
-        "teams": [{"name": "Raid team", "focus": "Endgame raiding", "schedule": "Schedule coming soon"}],
+        "tagline": "Leveling together now, raiding once we hit max level. Everyone welcome.",
+        "recruiting": "Everyone welcome",
+        "description": "<p>Our Horde guild in WoW Forever. Everyone is welcome, not just raiders. We're leveling "
+                       "up together now, and raids will run on Wednesdays and Saturdays once people reach max "
+                       "level.</p>",
+        "teams": [{"name": "Raid team", "focus": "Endgame raiding", "schedule": "Wed & Sat (once we're leveled)"}],
         "links": [],
     },
     {
-        "name": "Renewed Hope", "game": "WoW Forever", "faction": "Alliance", "ruleset": "Normal",
+        "name": "Renewed Hope", "game": "WoW Forever", "faction": "Alliance", "ruleset": "Normal", "gm": "Debi",
         "tagline": "Casual adventuring in WoW Forever.",
         "recruiting": "Everyone welcome",
         "description": "<p>Our Alliance guild in WoW Forever, focused on casual adventuring: leveling, dungeons "

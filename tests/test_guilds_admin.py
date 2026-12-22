@@ -79,7 +79,8 @@ def test_hidden_guild_not_shown(app, client):
 
 def test_about_join_gallery_pages(client):
     assert "Our few rules" in client.get("/about").get_data(as_text=True)
-    assert "no application" in client.get("/join").get_data(as_text=True).lower()
+    join = client.get("/join").get_data(as_text=True)
+    assert "applications channel" in join and "all three" in join
     assert client.get("/gallery").status_code == 200
 
 
