@@ -71,14 +71,18 @@ prayer requests and praise reports. Everyone is welcome, and participation is ne
 Missed one? <a href="/devotionals">Listen to the recordings</a>.</p>
 """),
     Block("join", "How to join", "Join page", """
-<h2>Come say hi</h2>
-<p>There's no application. The best way to get to know us is to hop into our Discord and say hello.</p>
+<h2>One application, all three guilds</h2>
+<p>Joining takes one short application, and it happens right in our Discord. The same application covers
+all three of our guilds, so you only fill it out once.</p>
 <ol>
 <li><strong>Join our Discord.</strong> It's home base for all of our guilds: chat, voice, events and devotionals.</li>
-<li><strong>Tell us what you like to play.</strong> Retail or WoW Forever, raiding or casual adventuring.</li>
-<li><strong>Talk to any officer</strong> in Discord or in game, and we'll get you an invite.</li>
+<li><strong>Find the applications channel.</strong> Copy the questions posted there, paste them into a message
+with your answers, and send it.</li>
+<li><strong>Tell us where you'd like to play.</strong> Retail or WoW Forever, Alliance or Horde, raiding or
+casual adventuring. Pick one guild, two, or all three.</li>
+<li><strong>An officer will follow up</strong> in Discord and get you an invite.</li>
 </ol>
-<p>Join one guild, two, or all three. Plenty of us do.</p>
+<p>Have questions first? Say hello in Discord anytime. We're happy to chat.</p>
 """),
     Block("guilds_intro", "Where we play: intro", "Guilds page, above the panels", """
 <p>Renewed Hope is one community playing in three guilds. Each has its own focus, and you're welcome in
