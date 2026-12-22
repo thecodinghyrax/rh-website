@@ -182,6 +182,22 @@ def test_settings(owner_client, client):
     assert "starting with https://" in response.get_data(as_text=True)
 
 
+def test_discord_buttons(app, owner_client):
+    # No invite yet: admins get a reminder, visitors see nothing broken.
+    assert "add the Discord invite link" in owner_client.get("/join").get_data(as_text=True)
+    with app.test_client() as visitor:
+        join = visitor.get("/join").get_data(as_text=True)
+        assert "add the Discord invite link" not in join and "discord-button" not in join
+
+        owner_client.post("/admin/settings", data={"discord_invite_url": "https://discord.gg/forever",
+                                                   "tagline": "x", "devotional_time": "x", "hero_image_id": ""})
+        for url in ("/", "/join", "/about"):
+            html = visitor.get(url).get_data(as_text=True)
+            assert 'class="button discord-button' in html and 'href="https://discord.gg/forever"' in html
+            assert '<svg class="icon"' in html  # Discord logo
+        assert visitor.get("/join").get_data(as_text=True).count('href="https://discord.gg/forever"') >= 3
+
+
 # --- Admin: gallery -------------------------------------------------------------
 
 

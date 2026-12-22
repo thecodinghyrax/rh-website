@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import page_band %}
+{% from "_macros.html" import page_band, discord_button with context %}
 {% block title %}{{ title }} · Renewed Hope{% endblock %}
 
 {% block hero %}{{ page_band(title, 'Renewed Hope') }}{% endblock %}
@@ -10,7 +10,7 @@
   <aside class="card side-card">
     <h2>Come play with us</h2>
     <p>Joining takes one short application in our Discord, and it covers all three of our guilds.</p>
-    {% if discord_invite_url %}<a class="button" href="{{ discord_invite_url }}" target="_blank" rel="noopener">Join our Discord</a>{% endif %}
+    {{ discord_button(discord_invite_url) }}
     <a class="button {% if discord_invite_url %}secondary{% endif %}" href="{{ url_for('public.join') }}">How to join</a>
     <a class="button secondary" href="{{ url_for('public.guilds') }}">Our guilds</a>
   </aside>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% from "_macros.html" import discord_icon %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -65,7 +65,7 @@
         </div>
       </div>
       <nav class="footer-links" aria-label="Footer">
-        {% if discord_invite_url %}<a href="{{ discord_invite_url }}" target="_blank" rel="noopener">Discord</a>{% endif %}
+        {% if discord_invite_url %}<a href="{{ discord_invite_url }}" target="_blank" rel="noopener">{{ discord_icon() }}Discord</a>{% endif %}
         <a href="{{ url_for('public.join') }}">How to join</a>
         <a href="{{ url_for('public.devotionals') }}">Devotionals</a>
         <a href="{{ url_for('public.podcast_feed') }}">Podcast feed</a>

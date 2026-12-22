@@ -132,8 +132,9 @@ the repo.
 
 First time:
 
-1. Bash console: `git clone https://github.com/thecodinghyrax/rh-website.git ~/rh-site && cd ~/rh-site && git switch redesign`
-2. `mkvirtualenv --python=python3.10 rh-site && pip install -r requirements.txt`
+1. Bash console: `git clone --depth 1 https://github.com/thecodinghyrax/rh-website.git ~/rh-site && cd ~/rh-site`
+   (`--depth 1` skips the old site's history, about 100 MB, which matters on a 1 GB account)
+2. `mkvirtualenv --python=python3.10 rh-site && pip install --no-cache-dir -r requirements.txt`
 3. Databases tab: create a database (e.g. `rh_v2`), then in a MySQL console:
    `ALTER DATABASE \`USER$rh_v2\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
 4. Create `~/rh-site/.env` from `.env.example`: `SECRET_KEY`, `DATABASE_URL`, `SITE_URL`, Discord and Azure settings (see docs/SETUP.md).
@@ -153,7 +154,7 @@ First time:
 Updates:
 
 ```bash
-cd ~/rh-site && git pull && pip install -r requirements.txt && flask db upgrade
+workon rh-site && cd ~/rh-site && git pull && pip install --no-cache-dir -r requirements.txt && flask db upgrade
 ```
 
 Then reload the web app from the Web tab.

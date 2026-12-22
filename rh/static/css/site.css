@@ -167,6 +167,8 @@ main { flex: 1; }
 button.button { font-family: var(--font); }
 .discord-button { background: #5865f2; }
 .discord-button:hover { background: #6d78f5; }
+.icon { width: 1.25em; height: 1.25em; flex-shrink: 0; }
+.admin-hint { margin: 0; padding: 0.6rem 0.8rem; border: 1px dashed var(--gold); border-radius: var(--radius); color: var(--gold-strong); font-size: 0.9rem; background: rgba(226, 177, 85, 0.06); }
 
 /* --- Sections and cards -------------------------------------------------------- */
 .section { margin-top: 3rem; }
@@ -213,6 +215,8 @@ button.button { font-family: var(--font); }
 .side-card p { color: var(--muted); }
 .side-card .button { width: 100%; margin-top: 0.25rem; }
 .side-card .button + .button { margin-top: 0.5rem; }
+.side-stack { display: grid; gap: 1rem; position: sticky; top: 5.5rem; }
+@media (max-width: 860px) { .side-stack { position: static; } }
 
 /* --- Feature block (latest devotional) -------------------------------------------- */
 .feature { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
@@ -331,7 +335,7 @@ mark { background: rgba(226, 177, 85, 0.3); color: inherit; border-radius: 2px; 
 .footer-brand img { border-radius: 3px; }
 .footer-brand strong { display: block; color: var(--text-strong); font-family: var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; }
 .footer-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
-.footer-links a { color: var(--text); text-decoration: none; font-weight: 600; }
+.footer-links a { color: var(--text); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem; }
 .footer-links a:hover { color: var(--text-strong); }
 .legal { border-top: 1px solid var(--border); padding-block: 1rem; font-size: 0.82rem; margin: 0; }
 
