@@ -3,31 +3,45 @@
 {% from "_guilds.html" import guild_panel %}
 
 {% block hero %}
-<section class="hero" aria-labelledby="site-title">
-  {% if hero %}
-  <img class="hero-art" src="{{ hero.url }}" alt="" fetchpriority="high">
+{% set actions %}
+<div class="hero-actions">
+  {% if discord_invite_url %}
+  {{ discord_button(discord_invite_url, 'big') }}
+  <a class="button big secondary" href="{{ url_for('public.join') }}">How to join</a>
   {% else %}
-  <img class="hero-art" src="{{ url_for('static', filename='img/hero-1400.jpg') }}"
-       srcset="{{ url_for('static', filename='img/hero-1400.jpg') }} 1400w, {{ url_for('static', filename='img/hero-2400.jpg') }} 2400w"
-       sizes="100vw" width="2400" height="946" alt="" fetchpriority="high">
+  <a class="button big" href="{{ url_for('public.join') }}">How to join</a>
+  <a class="button big secondary" href="{{ url_for('public.guilds') }}">Our guilds</a>
   {% endif %}
+</div>
+{% endset %}
+{% if hero %}
+{# A picture chosen in Admin -> Settings: crest and buttons over the picture. #}
+<section class="hero" aria-labelledby="site-title">
+  <img class="hero-art" src="{{ hero.url }}" alt="" fetchpriority="high">
   <div class="container hero-panel">
     <h1 class="hero-crest" id="site-title">
       <img src="{{ url_for('static', filename='img/crest-360.jpg') }}" alt="Renewed Hope" width="180" height="180">
     </h1>
     <p class="eyebrow">Retail &amp; WoW Forever · Alliance &amp; Horde</p>
     <p class="hero-tagline">{{ tagline }}</p>
-    <div class="hero-actions">
-      {% if discord_invite_url %}
-      {{ discord_button(discord_invite_url, 'big') }}
-      <a class="button big secondary" href="{{ url_for('public.join') }}">How to join</a>
-      {% else %}
-      <a class="button big" href="{{ url_for('public.join') }}">How to join</a>
-      <a class="button big secondary" href="{{ url_for('public.guilds') }}">Our guilds</a>
-      {% endif %}
-    </div>
+    {{ actions }}
   </div>
 </section>
+{% else %}
+{# The guild banner already carries the crest and titles, so it is shown whole, with the buttons below. #}
+<section class="banner-hero" aria-labelledby="site-title">
+  <h1 class="banner-title" id="site-title">
+    <img src="{{ url_for('static', filename='img/banner-1200.jpg') }}"
+         srcset="{{ url_for('static', filename='img/banner-1200.jpg') }} 1200w, {{ url_for('static', filename='img/banner-2172.jpg') }} 2172w"
+         sizes="(min-width: 1920px) 1920px, 100vw" width="2172" height="724" fetchpriority="high"
+         alt="Renewed Hope: a family of Christian guilds. Renewed Hope, our cross-faction retail guild; Renewed Hope, Alliance, and Saved from the Wipe, Horde, in WoW Forever.">
+  </h1>
+  <div class="container banner-strip">
+    <p class="hero-tagline">{{ tagline }}</p>
+    {{ actions }}
+  </div>
+</section>
+{% endif %}
 {% endblock %}
 
 {% block content %}

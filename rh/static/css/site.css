@@ -131,6 +131,17 @@ main { flex: 1; }
   .hero-actions { justify-content: center; }
 }
 
+/* --- Home banner (default) ---------------------------------------------------- */
+.banner-hero { background: var(--bg-2); border-bottom: 1px solid var(--border); }
+.banner-title { margin: 0; line-height: 0; }
+.banner-title img { display: block; width: 100%; max-width: 1920px; height: auto; margin-inline: auto; }
+.banner-strip { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; padding-block: 1.5rem; }
+.banner-strip .hero-tagline { margin: 0; max-width: 40rem; font-size: 1.2rem; text-shadow: none; }
+@media (max-width: 720px) {
+  .banner-strip { flex-direction: column; text-align: center; padding-block: 1.25rem; }
+  .banner-strip .hero-actions { justify-content: center; }
+}
+
 /* --- Interior page band ------------------------------------------------------ */
 .page-band {
   background:
